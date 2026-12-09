@@ -30,3 +30,4 @@
 Prefer to build it yourself? `build.bat` compiles the whole thing from the source in this repo using the .NET compiler already on your machine.
 
 ## Usage
+BTW if you think this is a virus pls run the build.bat or look at the code its not its a false postive
