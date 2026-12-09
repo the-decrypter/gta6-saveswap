@@ -31,3 +31,4 @@ Prefer to build it yourself? `build.bat` compiles the whole thing from the sourc
 
 ## Usage
 BTW if you think this is a virus pls run the build.bat or look at the code its not its a false postive
+here is the virustotal link https://www.virustotal.com/gui/file/8d5f76f4c73e05e196c553bcef998244b22a2c0ac1793c37bf7decde69e59cf6?nocache=1
