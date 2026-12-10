@@ -1,34 +1,26 @@
-<p align="center"><img src="assets/logo.png" width="180" alt="GTA6 SaveSwap"></p>
+# LARP Control
 
-<h1 align="center">GTA6 SaveSwap</h1>
+A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fields present in an installed slot and review the changes before applying them. Editing a LARP slot automatically backs up the profile. Decrypted JSAV files export as separate copies.
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-1.1.0-ff2e88">
-  <img src="https://img.shields.io/badge/license-MIT-08d3a0">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-1f6feb">
-  <img src="https://img.shields.io/badge/telemetry-none-brightgreen">
-</p>
+## Use
 
-<p align="center">Swaps real GTA VI story saves into your LARP / VIctory-family PC build — and puts your own saves back whenever you want.</p>
+1. Extract the complete Windows x64 package and run **LARP Control.exe**. Keep the `engine` folder next to the executable.
+2. Select a LarpCity installation and open **Save Editor**. For an Xbox-format LARP slot, use **Set up Xbox format** once. The app can fetch a pinned format reference or use a local Save Garage key file. It reads the reference as text and saves it locally.
+3. Choose a story slot. Edit balances, health, armour, character attributes, or available completion parts. Add a saved outfit when the character has space. **Preview edits** shows the values that would change. Cheat flags are experimental.
+4. Close the game before applying changes to a slot. Use **Backups** to restore the prior profile.
 
----
+**Play & settings** retains the bundled Series S/X launchers. **LARP updates** installs checksum-verified releases next to the existing build and copies the profile, settings, and cache. **Diagnostics** gives access to the latest log, configuration files, and local log bundles.
 
-## What it does
+## Build from source
 
-- Lists ten curated, real save packs (prologue skip through 100%) and installs one in two keystrokes
-- Copies your current `saves\` and `storage\` to a timestamped folder **before** deleting anything
-- Restores any backup in one menu item
-- Refuses to run while the game is open, unless you insist
-- Detects the save container across every runner that uses title `7952987A`
+On Windows x64 with Git, Python 3.13, and .NET Framework 4.8 installed, run `powershell -NoProfile -File .\build.ps1`.
 
-## Install
+The build pins the Save Lab and Save Garage commits and packages a Python runtime with binary dependencies. The editor processes save data locally. GitHub is contacted for LARP update checks and when fetching the optional Xbox format reference. The distribution does not include game files, save files, or the Xbox format reference.
 
-1. Download `GTA6-SaveSwap.exe` from [Releases](../../releases)
-2. Verify it against `SHA256SUMS.txt` (see [Safety](#safety))
-3. Run it. No installer, no admin rights.
+## Credits and license
 
-Prefer to build it yourself? `build.bat` compiles the whole thing from the source in this repo using the .NET compiler already on your machine.
+- The save editing and preview logic uses [GTA VI Save Lab by htsecurity](https://github.com/htsecurity/GTA-VI-Save-Lab), pinned at `a9d7d5ad35401927ce447ed1e5918c2d481f038a`.
+- Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). The Xbox format adapter uses its `v1.54.0` engine modules. This modified integration is unofficial and is not made, checked, or supported by NotHGM. The full notices and credits ship alongside the engine.
+- LARP Control is distributed under [GPL-3.0](LICENSE). Rockstar Games and the LarpCity project do not endorse this launcher.
 
-## Usage
-BTW if you think this is a virus pls run the build.bat or look at the code its not its a false postive
-here is the virustotal link https://www.virustotal.com/gui/file/8d5f76f4c73e05e196c553bcef998244b22a2c0ac1793c37bf7decde69e59cf6?nocache=1
+The original SaveSwap binary remains available through the repository history.
