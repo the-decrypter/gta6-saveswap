@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
@@ -241,16 +241,19 @@ namespace SaveStudio
 
         public static void Install(string source, string destination, Release release, Action<string> report, string existingZip = null)
         {
-            if (!Engine.IsLarp(source)) throw new IOException("Select an existing LARP installation first.");
+            if (source != null && !Engine.IsLarp(source)) throw new IOException("Select an existing LARP installation first.");
             Engine.EnsureClosed();
             string targetRoot = Path.GetDirectoryName(Path.GetFullPath(destination));
             string parent = Path.GetDirectoryName(targetRoot);
             if (String.IsNullOrEmpty(parent) || Directory.Exists(targetRoot) || File.Exists(targetRoot))
                 throw new IOException("The destination must be a new folder.");
-            string prefix = Path.GetFullPath(source).TrimEnd('\\') + "\\";
-            if ((targetRoot + "\\").StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                throw new IOException("Choose a location outside the current LARP folder.");
-            Engine.CheckPath(source);
+            if (source != null)
+            {
+                string prefix = Path.GetFullPath(source).TrimEnd('\\') + "\\";
+                if ((targetRoot + "\\").StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Choose a location outside the current LARP folder.");
+                Engine.CheckPath(source);
+            }
             Engine.CheckPath(parent);
             string staging = Path.Combine(parent, ".larp-stage-" + Guid.NewGuid().ToString("N").Substring(0, 12));
             string clone = Path.Combine(staging, "Larp");
@@ -274,7 +277,7 @@ namespace SaveStudio
                 if (new FileInfo(zip).Length != release.Size ||
                     !String.Equals(Hash(zip), release.Checksum, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("The ZIP does not match the official SHA-256 checksum.");
-                ExtractPackage(zip, clean);
+                ExtractPackage(zip, clean, source == null);
                 string banner = BuildBanner(clean);
                 Match version = ParseBuild(banner), expected = VersionTag.Match(release.Tag);
                 if (!Engine.IsLarp(clean) || !version.Success || !expected.Success ||
@@ -286,19 +289,26 @@ namespace SaveStudio
                     throw new InvalidDataException("The extracted LARP executable does not match BUILD.txt.");
 
                 Engine.EnsureClosed();
-                report("Copying your LARP installation, including saves, settings and cache…");
-                Engine.CopyTree(source, clone);
-                report("Applying the official release files to the copy…");
-                foreach (string file in Directory.EnumerateFiles(clean, "*", SearchOption.AllDirectories))
+                if (source == null)
                 {
-                    string relative = file.Substring(clean.Length + 1);
-                    string target = Path.Combine(clone, relative);
-                    if (KeepUserFile(relative) && File.Exists(target)) continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    if (File.Exists(target)) File.SetAttributes(target, FileAttributes.Normal);
-                    File.Copy(file, target, true);
+                    Directory.Move(clean, clone);
                 }
-                Engine.EnsureClosed();
+                else
+                {
+                    report("Copying your LARP installation, including saves, settings and cache…");
+                    Engine.CopyTree(source, clone);
+                    report("Applying the official release files to the copy…");
+                    foreach (string file in Directory.EnumerateFiles(clean, "*", SearchOption.AllDirectories))
+                    {
+                        string relative = file.Substring(clean.Length + 1);
+                        string target = Path.Combine(clone, relative);
+                        if (KeepUserFile(relative) && File.Exists(target)) continue;
+                        Directory.CreateDirectory(Path.GetDirectoryName(target));
+                        if (File.Exists(target)) File.SetAttributes(target, FileAttributes.Normal);
+                        File.Copy(file, target, true);
+                    }
+                    Engine.EnsureClosed();
+                }
                 Directory.CreateDirectory(targetRoot);
                 try { Directory.Move(clone, destination); }
                 catch
@@ -320,7 +330,7 @@ namespace SaveStudio
                 .Contains(relative, StringComparer.OrdinalIgnoreCase);
         }
 
-        private static void ExtractPackage(string zip, string clean)
+        private static void ExtractPackage(string zip, string clean, bool fresh)
         {
             using (var archive = ZipFile.OpenRead(zip))
             {
@@ -335,7 +345,7 @@ namespace SaveStudio
                     if (relative.Length == 0 || relative.EndsWith("/")) continue;
                     if (!Engine.SafeEntry(relative) || ((item.ExternalAttributes >> 16) & 0xF000) == 0xA000)
                         throw new InvalidDataException("The release ZIP has an invalid file path.");
-                    if (new[] { "data", "cache", "logs", "mods" }.Contains(relative.Split('/')[0], StringComparer.OrdinalIgnoreCase))
+                    if (!fresh && new[] { "data", "cache", "logs", "mods" }.Contains(relative.Split('/')[0], StringComparer.OrdinalIgnoreCase))
                         continue;
                     remaining -= item.Length;
                     if (remaining < 0) throw new InvalidDataException("The release ZIP exceeds the allowed size.");

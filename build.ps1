@@ -65,7 +65,7 @@ Require-NativeSuccess 'Install Python runtime dependencies'
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $references = 'WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\PresentationFramework.dll','System.Xaml.dll',
     'System.Windows.Forms.dll','System.IO.Compression.dll','System.IO.Compression.FileSystem.dll','System.Drawing.dll',
-    'System.Management.dll','System.Web.Extensions.dll' | ForEach-Object { '/reference:' + (Join-Path $framework $_) }
+    'System.Management.dll','System.Web.Extensions.dll','WPF\UIAutomationProvider.dll','WPF\UIAutomationTypes.dll' | ForEach-Object { '/reference:' + (Join-Path $framework $_) }
 $icon = Join-Path $Output 'LARP-Control.ico'
 & (Join-Path $src 'icon.ps1') -Output $icon
 $compilerOptions = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+',
@@ -90,7 +90,7 @@ foreach ($notice in 'COPYING','COPYING.expat','AUTHORS') {
 
 $sourceCopy = Join-Path $package 'source'
 New-Item -ItemType Directory -Path $sourceCopy | Out-Null
-Copy-Item -LiteralPath $src -Destination $sourceCopy -Recurse
+Copy-Item -LiteralPath $src, (Join-Path $PSScriptRoot 'assets') -Destination $sourceCopy -Recurse
 foreach ($name in 'build.ps1','installer.iss','README.md','LICENSE') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $sourceCopy
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $package
@@ -99,3 +99,5 @@ Write-Output (Join-Path $package 'LARP Control.exe')
 
 & $InstallerCompiler "/DBuildRoot=$Output" "/O$Output" (Join-Path $PSScriptRoot "installer.iss")
 Require-NativeSuccess "Build Windows installer"
+
+

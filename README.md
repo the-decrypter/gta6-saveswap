@@ -5,11 +5,13 @@ A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fie
 ## Use
 
 1. Run **LARP-Control-Setup-x64.exe** and open LARP Control from Start.
-2. Select a LarpCity installation and open **Save Editor**. For an Xbox-format LARP slot, use **Set up Xbox format** once. The app can fetch a pinned format reference or use a local Save Garage key file. It reads the reference as text and saves it locally.
+2. During setup, choose whether to use an existing LarpCity folder or download the official stable runtime for your GPU. You can also open **Settings → Set up LarpCity** later. For a fresh runtime, select your game folder in **Play**. Select a LarpCity installation and open **Save Editor**. For an Xbox-format LARP slot, use **Set up Xbox format** once. The app can fetch a pinned format reference or use a local Save Garage key file. It reads the reference as text and saves it locally.
 3. Choose a story slot. Edit balances, health, armour, character attributes, or available completion parts. Add a saved outfit when the character has space. **Preview edits** shows the values that would change. Cheat flags are experimental.
 4. Close the game before applying changes to a slot. Use **Backups** to restore the prior profile.
 
 **Play & settings** retains the bundled Series S/X launchers. **LARP updates** installs checksum-verified releases next to the existing build and copies the profile, settings, and cache. **Diagnostics** gives access to the latest log, configuration files, and local log bundles.
+
+Xbox and other XInput controllers can navigate the launcher. Use the D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages, and Menu to open Play. Use the keyboard for typing and Windows file pickers. The **8 GB GPU preset** fills in 30 FPS and a 2500 MB stream budget, which you can review and apply in Play.
 
 ## Build from source
 

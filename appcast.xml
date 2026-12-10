@@ -1,2 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel><title>LARP Control stable releases</title><item><title>LARP Control 3.1.2 Pro</title><enclosure url="https://github.com/the-decrypter/larp-control/releases/download/v3.1.2/LARP-Control-Setup-x64.exe" sparkle:version="3.1.2" sparkle:edSignature="Uz3g4Zb3YQZh+CtEn6rSU9x8SeF9kc7p4C5bNRiloWvCrh/UvUWsD1LSiqHCtN99AGX2905ac0CyBvkkm0TRDA==" length="19575091" type="application/octet-stream"/></item></channel></rss>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>LARP Control stable releases</title>
+    <item>
+      <title>LARP Control 3.1.3 Pro</title>
+      <enclosure url="https://github.com/the-decrypter/larp-control/releases/download/v3.1.3/LARP-Control-Setup-x64.exe"
+        sparkle:version="3.1.3" sparkle:edSignature="PONHwk9y7Ig8sbPk0foxAUp8jFwVNlYcVexGdUmGqU1OAijrTF+tpfhfvNlHDqr6S/y1LtpHTIovOtsJ0CfJCA==" length="22694689" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>

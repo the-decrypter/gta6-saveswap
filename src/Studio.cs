@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -19,8 +19,8 @@ using WinForms = System.Windows.Forms;
 [assembly: AssemblyTitle("LARP Control")]
 [assembly: AssemblyProduct("LARP Control")]
 [assembly: AssemblyDescription("LarpCity updates, launch settings, GTA VI saves and diagnostics")]
-[assembly: AssemblyVersion("3.1.2.0")]
-[assembly: AssemblyFileVersion("3.1.2.0")]
+[assembly: AssemblyVersion("3.1.3.0")]
+[assembly: AssemblyFileVersion("3.1.3.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace SaveStudio
@@ -153,6 +153,8 @@ namespace SaveStudio
             Get<ComboBox>("Edition").SelectedIndex = edition == "AMD" ? 1 : edition == "Intel Arc" ? 2 : 0;
             Get<ListBox>("Backups").SelectionChanged += (_, __) =>
                 Get<Button>("Restore").IsEnabled = Get<ListBox>("Backups").SelectedItem != null;
+            BindSetupTools();
+            BindController();
             UpdateSetup();
             ShowPage("Home");
             window.Closing += (_, e) => { if (busy) e.Cancel = true; };
@@ -183,6 +185,10 @@ namespace SaveStudio
                     studio.window.Close();
                 };
 #endif
+            if (args.Contains("--install-larp"))
+                studio.window.ContentRendered += (_, __) => studio.DownloadInitialLarp();
+            else if (args.Contains("--choose-larp") && !Engine.IsLarp(studio.larp))
+                studio.window.ContentRendered += (_, __) => studio.ChooseLarpFromSetup();
             app.Run(studio.window);
         }
 
@@ -532,7 +538,9 @@ namespace SaveStudio
             }
             panel.Children.Add(controls);
             popup.Content = panel;
-            popup.ShowDialog();
+            controllerDialog = popup;
+            try { popup.ShowDialog(); }
+            finally { controllerDialog = null; }
             return option;
         }
 

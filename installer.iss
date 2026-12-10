@@ -1,4 +1,4 @@
-#define AppVersion "3.1.2"
+#define AppVersion "3.1.3"
 [Setup]
 AppId=LarpControl.Windows
 AppName=LARP Control
@@ -28,4 +28,34 @@ Source: "{#BuildRoot}\LARP Control\*"; DestDir: "{app}"; Flags: recursesubdirs c
 Name: "{autoprograms}\LARP Control"; Filename: "{app}\LARP Control.exe"
 Name: "{autodesktop}\LARP Control"; Filename: "{app}\LARP Control.exe"; Tasks: desktopicon
 [Run]
-Filename: "{app}\LARP Control.exe"; Description: "Open LARP Control"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\LARP Control.exe"; Description: "Open LARP Control"; Parameters: "{code:LarpSetupArgument}"; Flags: nowait postinstall skipifsilent; Check: not DownloadLarp
+Filename: "{app}\LARP Control.exe"; Parameters: "--install-larp"; Flags: nowait skipifsilent; Check: DownloadLarp
+
+
+[Code]
+var
+  LarpSetup: TInputOptionWizardPage;
+
+procedure InitializeWizard;
+begin
+  LarpSetup := CreateInputOptionPage(wpSelectDir, 'LarpCity setup',
+    'Do you already have the LarpCity files?',
+    'LarpCity runs the game. The launcher can download the official runtime after setup. Game files are selected separately.',
+    True, False);
+  LarpSetup.Add('Yes, use my existing LarpCity files');
+  LarpSetup.Add('No, download and install LarpCity automatically');
+  LarpSetup.Add('Decide later');
+  LarpSetup.SelectedValueIndex := 0;
+end;
+
+function DownloadLarp: Boolean;
+begin
+  Result := Assigned(LarpSetup) and (LarpSetup.SelectedValueIndex = 1);
+end;
+
+function LarpSetupArgument(Param: String): String;
+begin
+  Result := '';
+  if Assigned(LarpSetup) and (LarpSetup.SelectedValueIndex = 0) then
+    Result := '--choose-larp';
+end;

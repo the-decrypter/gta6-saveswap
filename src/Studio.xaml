@@ -82,7 +82,7 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <Border Width="36" Height="36" Background="#165CA7" CornerRadius="9"><Grid><Viewbox Name="BrandGlyph" Margin="7"><Path Fill="White" Data="M 1,1 L 7,1 7,16 18,16 18,22 1,22 Z M 11,1 L 22,7 11,13 Z"/></Viewbox><Image Name="BrandLogo" Stretch="UniformToFill" Visibility="Collapsed"/></Grid></Border>
           <TextBlock Text="LARP Control" FontSize="20" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
-          <TextBlock Text="3.1.2 Pro" Margin="10,0" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+          <TextBlock Text="3.1.3 Pro" Margin="10,0" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -114,6 +114,10 @@
               <TextBlock Text="Settings" FontSize="38" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </DockPanel>
             <UniformGrid Name="ToolTiles" Columns="1"><Button Name="ReleaseNav" Tag="installation gpu nvidia amd intel release side by side LARP updates Check builds, read release notes and switch installations." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="LARP updates" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Check builds, read release notes and switch installations." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="LaunchNav" Tag="play game folder video intro fps performance Game &amp; launch Game folder, console profile, frame limit and intro video." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Game &amp; launch" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Game folder, console profile, frame limit and intro video." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="ToolsNav" Tag="controls ini cache logs diagnostics controller Controls &amp; diagnostics Game settings, controller bindings, shader cache and session logs." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Controls &amp; diagnostics" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Game settings, controller bindings, shader cache and session logs." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="EditorNav" Tag="xbox format setup keys decoded Save format Set up Xbox decoding or open a decrypted story save." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Save format" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Set up Xbox decoding or open a decrypted story save." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="BackupNav" Tag="restore snapshot Save profiles &amp; backups Create a restore point or recover an earlier profile." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Save profiles &amp; backups" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Create a restore point or recover an earlier profile." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="UpdateNav" Tag="automatic app software version Launcher updates Check for a new version of LARP Control and manage automatic updates." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Launcher updates" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Check for a new version of LARP Control and manage automatic updates." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="AboutNav" Tag="about credits licenses About &amp; credits Application version, editing engines and open-source licenses." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="About &amp; credits" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Application version, editing engines and open-source licenses." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button></UniformGrid>
+            <WrapPanel Margin="0,10,0,8">
+              <Button Name="GetLarp" Content="Set up LarpCity" Margin="0,0,8,0"/>
+              <Button Name="ControllerHelp" Content="Controller controls"/>
+            </WrapPanel>
             <TextBlock Name="NoTools" Text="No matching settings." Visibility="Collapsed"/>
           </StackPanel>
         </ScrollViewer>
@@ -191,7 +195,7 @@
           </DockPanel>
         </Grid>
         <StackPanel Name="UpdatePanel" Visibility="Collapsed">
-          <TextBlock Text="LARP Control 3.1.2 Pro" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
+          <TextBlock Text="LARP Control 3.1.3 Pro" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
           <CheckBox Name="AutoUpdate" Content="Automatically check for stable updates"/>
           <Button Name="CheckApp" Content="Check for updates" HorizontalAlignment="Left" Margin="0,20,0,8"/>
           <TextBlock Name="AppUpdateStatus" Text="Updates are verified before installation." TextWrapping="Wrap"/>
@@ -305,6 +309,7 @@
                     <TextBox Name="Fsr" Width="155" Height="32" Padding="6,4" ToolTip="default or a version such as 3.1"
                              Background="#FFFFFF" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"/>
                   </StackPanel>
+                  <Button Name="StablePreset" Content="Use 8 GB GPU preset" Margin="0,15,8,6" VerticalAlignment="Top"/>
                   <Button Name="SaveFps" Content="Apply launch settings" Margin="0,15,0,6" VerticalAlignment="Top"/>
                 </WrapPanel>
               </Border>
