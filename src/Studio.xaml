@@ -1,17 +1,17 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="LARP Control" Width="1150" Height="810" MinWidth="900" MinHeight="690"
-        WindowStartupLocation="CenterScreen" Background="#111820" Foreground="#EFF6F7" FontFamily="Segoe UI">
+        Title="LARP Control" Width="1150" Height="810" MinWidth="1000" MinHeight="690"
+        WindowStartupLocation="CenterScreen" Background="#F6F7F9" Foreground="#192432" FontFamily="Segoe UI">
   <Window.Resources>
-    <SolidColorBrush x:Key="Text" Color="#EFF6F7"/>
-    <SolidColorBrush x:Key="Muted" Color="#A6B5C3"/>
-    <SolidColorBrush x:Key="Accent" Color="#A6F2D9"/>
-    <SolidColorBrush x:Key="Line" Color="#32414F"/>
+    <SolidColorBrush x:Key="Text" Color="#192432"/>
+    <SolidColorBrush x:Key="Muted" Color="#506175"/>
+    <SolidColorBrush x:Key="Accent" Color="#165CA7"/>
+    <SolidColorBrush x:Key="Line" Color="#D5DCE4"/>
     <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/></Style>
     <Style TargetType="Button" x:Key="Button">
-      <Setter Property="Background" Value="#253342"/>
+      <Setter Property="Background" Value="#FFFFFF"/>
       <Setter Property="Foreground" Value="{StaticResource Text}"/>
-      <Setter Property="BorderBrush" Value="#425768"/>
+      <Setter Property="BorderBrush" Value="#C2CBD5"/>
       <Setter Property="Padding" Value="14,8"/>
       <Setter Property="MinHeight" Value="36"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
@@ -25,8 +25,8 @@
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#8BD0BB"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#C5FFEC"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#5585B6"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#175FA8"/></Trigger>
               <Trigger Property="IsPressed" Value="True"><Setter TargetName="Shell" Property="Opacity" Value=".78"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Shell" Property="Opacity" Value=".38"/></Trigger>
             </ControlTemplate.Triggers>
@@ -36,16 +36,16 @@
     </Style>
     <Style TargetType="Button" BasedOn="{StaticResource Button}"/>
     <Style TargetType="Button" x:Key="Primary" BasedOn="{StaticResource Button}">
-      <Setter Property="Background" Value="#A6F2D9"/>
-      <Setter Property="Foreground" Value="#102722"/>
-      <Setter Property="BorderBrush" Value="#A6F2D9"/>
+      <Setter Property="Background" Value="#165CA7"/>
+      <Setter Property="Foreground" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#165CA7"/>
     </Style>
     <Style TargetType="Button" x:Key="Nav" BasedOn="{StaticResource Button}">
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="Margin" Value="0,0,0,7"/>
       <Setter Property="MinHeight" Value="42"/>
-      <Setter Property="Background" Value="#19232E"/>
-      <Setter Property="BorderBrush" Value="#19232E"/>
+      <Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#FFFFFF"/>
     </Style>
     <Style TargetType="ListBoxItem">
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -54,15 +54,15 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
-            <Border x:Name="Row" Background="#19232E" BorderBrush="#2B3B49" BorderThickness="1"
+            <Border x:Name="Row" Background="#FFFFFF" BorderBrush="#D6DDE5" BorderThickness="1"
                     CornerRadius="8" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#7395A2"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="#7A99B8"/></Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="Row" Property="BorderBrush" Value="#A6F2D9"/>
-                <Setter TargetName="Row" Property="Background" Value="#233E43"/>
+                <Setter TargetName="Row" Property="BorderBrush" Value="#165CA7"/>
+                <Setter TargetName="Row" Property="Background" Value="#DFEBF8"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -70,28 +70,32 @@
       </Setter>
     </Style>
   </Window.Resources>
-  <Grid Background="#111820">
-    <Grid.RowDefinitions><RowDefinition Height="94"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <Border Background="#19242F" BorderBrush="#344350" BorderThickness="0,0,0,1" Padding="30,15">
+  <Grid Background="#F6F7F9">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="188"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="62"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Grid.ColumnSpan="2" Background="#EBEFF4" Padding="20,10" BorderBrush="#D4DBE3" BorderThickness="0,0,0,1">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="18,0,0,0">
-          <TextBlock Name="Build" Text="Detecting LARP" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Right"/>
-          <Button Name="ChooseLarp" Content="Change installation" Margin="0,5,0,0" Padding="9,3" MinHeight="27"/>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Name="Build" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+          <Button Name="ChooseLarp" Content="Change installation" Margin="14,0,0,0" MinHeight="30"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Button Name="HomeNav" Content="←  Menu" Visibility="Collapsed" Margin="0,0,14,0"/>
-          <Border Width="47" Height="47" CornerRadius="10" Background="#A6F2D9">
-            <Viewbox Width="26" Height="26"><Path Stroke="#15322C" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
-                StrokeLineJoin="Round" Data="M 2,4 L 2,19 L 11,19 M 17,4 L 10,11 L 17,11 L 13,19 L 23,9 L 16,9 L 19,4 Z"/></Viewbox>
-          </Border>
-          <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="LARP Control" FontSize="24" FontWeight="SemiBold"/>
-            <TextBlock Text="GTA VI desktop launcher" FontSize="12" Foreground="{StaticResource Muted}"/>
-          </StackPanel>
+          <Border Width="34" Height="34" Background="#165CA7" CornerRadius="8"><Viewbox Margin="7"><Path Fill="White" Data="M 1,1 L 7,1 7,16 18,16 18,22 1,22 Z M 11,1 L 22,7 11,13 Z"/></Viewbox></Border>
+          <TextBlock Text="LARP Control" FontSize="20" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <TextBlock Text="3.1.0 Pro" Margin="10,0" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
         </StackPanel>
       </DockPanel>
     </Border>
-    <Grid Grid.Row="1" Margin="30,23,30,8">
+    <Border Grid.Row="1" Background="#EBEFF4" Padding="12,22">
+      <StackPanel>
+        <Button Name="PlayRail" Content="▷    Play" Style="{StaticResource Primary}" HorizontalContentAlignment="Left" Margin="0,0,0,20"/>
+        <Button Name="EditorRail" Content="Save Editor" Style="{StaticResource Nav}"/>
+        <Button Name="StoreRail" Content="Mod Store" Style="{StaticResource Nav}"/>
+        <Button Name="BackupRail" Content="Backups" Style="{StaticResource Nav}"/>
+        <Button Name="HomeRail" Content="Settings" Style="{StaticResource Nav}"/>
+      </StackPanel>
+    </Border>
+    <Grid Grid.Row="1" Grid.Column="1" Margin="24,20,24,8">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <StackPanel Name="SectionTitle" Margin="0,0,0,17">
         <TextBlock Name="Heading" FontSize="31" FontWeight="SemiBold"/>
@@ -102,97 +106,30 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,18">
               <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,12,0">
-                <TextBlock Text="Find a tool" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3"/>
-                <TextBox Name="FindTool" Width="204" MinHeight="31" Padding="7,5" AutomationProperties.Name="Find a tool"
-                         Background="#17232E" BorderBrush="#415569" Foreground="{StaticResource Text}"/>
+                <TextBlock Text="Find a setting" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,3"/>
+                <TextBox Name="FindTool" Width="204" MinHeight="31" Padding="7,5" AutomationProperties.Name="Find a setting"
+                         Background="#FFFFFF" BorderBrush="#B9C5D2" Foreground="{StaticResource Text}"/>
               </StackPanel>
-              <TextBlock Text="Control panel" FontSize="38" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              <TextBlock Text="Settings" FontSize="38" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </DockPanel>
-            <UniformGrid Name="ToolTiles" Columns="2">
-              <Button Name="EditorNav" Tag="save editor money attributes story progress outfits cheats" HorizontalContentAlignment="Stretch" Padding="17,16" Margin="0,0,12,12" MinHeight="96" Background="#192530">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
-                  <Border Width="39" Height="39" CornerRadius="8" Background="#A6F2D9" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="✎" FontSize="23" Foreground="#142D27" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Save Editor" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="Edit money, character attributes and story progress" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal"/>
-                  </StackPanel>
-                  <TextBlock Grid.Column="2" Text="›" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
-                </Grid>
-              </Button>
-              <Button Name="LaunchNav" Tag="play settings launch series performance fps" HorizontalContentAlignment="Stretch" Padding="17,16" Margin="0,0,12,12" MinHeight="96" Background="#192530">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
-                  <Border Width="39" Height="39" CornerRadius="8" Background="#29404C" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="▷" FontSize="23" Foreground="#ADEEDB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Play &amp; settings" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="Launch Series S or X and configure performance" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal"/>
-                  </StackPanel>
-                  <TextBlock Grid.Column="2" Text="›" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
-                </Grid>
-              </Button>
-              <Button Name="ReleaseNav" Tag="larp updates releases install editions version" HorizontalContentAlignment="Stretch" Padding="17,16" Margin="0,0,12,12" MinHeight="96" Background="#192530">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
-                  <Border Width="39" Height="39" CornerRadius="8" Background="#29404C" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="↻" FontSize="23" Foreground="#ADEEDB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="LARP updates" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="Install verified builds and switch installations" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal"/>
-                  </StackPanel>
-                  <TextBlock Grid.Column="2" Text="›" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
-                </Grid>
-              </Button>
-              <Button Name="BackupNav" Tag="backups restore profile snapshot saves" HorizontalContentAlignment="Stretch" Padding="17,16" Margin="0,0,12,12" MinHeight="96" Background="#192530">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
-                  <Border Width="39" Height="39" CornerRadius="8" Background="#29404C" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="▣" FontSize="23" Foreground="#ADEEDB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Backups" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="Create and restore save profile snapshots" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal"/>
-                  </StackPanel>
-                  <TextBlock Grid.Column="2" Text="›" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
-                </Grid>
-              </Button>
-              <Button Name="ToolsNav" Tag="diagnostics logs cache controls telemetry files" HorizontalContentAlignment="Stretch" Padding="17,16" Margin="0,0,12,12" MinHeight="96" Background="#192530">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
-                  <Border Width="39" Height="39" CornerRadius="8" Background="#29404C" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="≡" FontSize="23" Foreground="#ADEEDB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Diagnostics" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="Read the latest game log and open local files" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal"/>
-                  </StackPanel>
-                  <TextBlock Grid.Column="2" Text="›" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
-                </Grid>
-              </Button>
-              <Button Name="AboutNav" Tag="about credits licenses save lab garage" HorizontalContentAlignment="Stretch" Padding="17,16" Margin="0,0,12,12" MinHeight="96" Background="#192530">
-                <Grid>
-                  <Grid.ColumnDefinitions><ColumnDefinition Width="54"/><ColumnDefinition Width="*"/><ColumnDefinition Width="18"/></Grid.ColumnDefinitions>
-                  <Border Width="39" Height="39" CornerRadius="8" Background="#29404C" HorizontalAlignment="Left" VerticalAlignment="Center">
-                    <TextBlock Text="ⓘ" FontSize="23" Foreground="#ADEEDB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                  </Border>
-                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="About" FontSize="17" FontWeight="SemiBold"/>
-                    <TextBlock Text="Project credits and licenses" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal"/>
-                  </StackPanel>
-                  <TextBlock Grid.Column="2" Text="›" FontSize="20" VerticalAlignment="Center" Foreground="{StaticResource Accent}"/>
-                </Grid>
-              </Button>
-            </UniformGrid>
-            <TextBlock Name="NoTools" Text="No matching tools." Foreground="{StaticResource Muted}" Visibility="Collapsed" Margin="0,8,0,14"/>
-            <TextBlock Text="Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)" Foreground="{StaticResource Muted}"
-                       FontSize="11" Margin="0,7,0,0" TextWrapping="Wrap"/>
+            <UniformGrid Name="ToolTiles" Columns="1"><Button Name="ReleaseNav" Tag="installation gpu nvidia amd intel release side by side LARP updates Check builds, read release notes and switch installations." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="LARP updates" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Check builds, read release notes and switch installations." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="LaunchNav" Tag="play game folder video intro fps performance Game &amp; launch Game folder, console profile, frame limit and intro video." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Game &amp; launch" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Game folder, console profile, frame limit and intro video." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="ToolsNav" Tag="controls ini cache logs diagnostics controller Controls &amp; diagnostics Game settings, controller bindings, shader cache and session logs." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Controls &amp; diagnostics" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Game settings, controller bindings, shader cache and session logs." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="EditorNav" Tag="xbox format setup keys decoded Save format Set up Xbox decoding or open a decrypted story save." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Save format" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Set up Xbox decoding or open a decrypted story save." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="BackupNav" Tag="restore snapshot Save profiles &amp; backups Create a restore point or recover an earlier profile." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Save profiles &amp; backups" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Create a restore point or recover an earlier profile." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="UpdateNav" Tag="automatic app software version Launcher updates Check for a new version of LARP Control and manage automatic updates." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Launcher updates" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Check for a new version of LARP Control and manage automatic updates." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button><Button Name="AboutNav" Tag="about credits licenses About &amp; credits Application version, editing engines and open-source licenses." HorizontalContentAlignment="Stretch" Margin="0,0,0,5" Padding="15,12"><DockPanel><TextBlock DockPanel.Dock="Right" Text="›" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/><StackPanel><TextBlock Text="About &amp; credits" FontWeight="SemiBold" FontSize="15"/><TextBlock Text="Application version, editing engines and open-source licenses." Margin="0,3,0,0" Foreground="{StaticResource Muted}" FontWeight="Normal" TextWrapping="Wrap"/></StackPanel></DockPanel></Button></UniformGrid>
+            <TextBlock Name="NoTools" Text="No matching settings." Visibility="Collapsed"/>
           </StackPanel>
         </ScrollViewer>
+        <DockPanel Name="StorePanel" Visibility="Collapsed">
+          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12">
+            <Button Name="StoreApply" Content="Review unlock" Style="{StaticResource Primary}"/>
+            <TextBlock Name="StoreHint" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+          </StackPanel>
+          <TextBox DockPanel.Dock="Top" Name="StoreSearch" AutomationProperties.Name="Search catalog" Padding="10,7" Margin="0,0,0,10"/>
+          <ListBox Name="Catalog" Background="Transparent" BorderThickness="0"/>
+        </DockPanel>
+        <StackPanel Name="UpdatePanel" Visibility="Collapsed">
+          <TextBlock Text="LARP Control 3.1.0 Pro" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
+          <CheckBox Name="AutoUpdate" Content="Automatically check for stable updates"/>
+          <Button Name="CheckApp" Content="Check for updates" HorizontalAlignment="Left" Margin="0,20,0,8"/>
+          <TextBlock Name="AppUpdateStatus" Text="Updates are verified before installation." TextWrapping="Wrap"/>
+        </StackPanel>
         <Grid Name="EditorPanel" Visibility="Collapsed">
           <Grid.ColumnDefinitions><ColumnDefinition Width="255"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <Grid>
@@ -215,7 +152,7 @@
               <Button Name="SetupKeys" Content="Set up Xbox format"/>
             </StackPanel>
           </Grid>
-          <Border Grid.Column="2" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="#19232E" CornerRadius="11" Padding="16">
+          <Border Grid.Column="2" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="#FFFFFF" CornerRadius="11" Padding="16">
             <DockPanel>
               <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
                 <Button Name="ApplyEdits" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Save to slot" IsEnabled="False"/>
@@ -253,7 +190,7 @@
           </ListBox>
           <TextBlock Name="EmptyBackups" Grid.Row="1" Text="Back up your current profile to create a restore point." Foreground="{StaticResource Muted}" Margin="4,9,0,0"/>
         </Grid>
-        <Border Name="LaunchPanel" Visibility="Collapsed" Background="#19232E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12" Padding="19">
+        <Border Name="LaunchPanel" Visibility="Collapsed" Background="#FFFFFF" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12" Padding="19">
           <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
               <TextBlock Text="Launch the game" FontSize="19" FontWeight="SemiBold"/>
@@ -281,12 +218,12 @@
                   <StackPanel Margin="0,0,18,8">
                     <TextBlock Text="Streaming budget" FontWeight="SemiBold" Margin="0,0,0,5"/>
                     <TextBox Name="Budget" Width="128" Height="32" Padding="6,4" ToolTip="default or a value in MB"
-                             Background="#111A24" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"/>
+                             Background="#FFFFFF" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"/>
                   </StackPanel>
                   <StackPanel Margin="0,0,18,8">
                     <TextBlock Text="FSR generation version" FontWeight="SemiBold" Margin="0,0,0,5"/>
                     <TextBox Name="Fsr" Width="155" Height="32" Padding="6,4" ToolTip="default or a version such as 3.1"
-                             Background="#111A24" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"/>
+                             Background="#FFFFFF" Foreground="{StaticResource Text}" BorderBrush="{StaticResource Line}"/>
                   </StackPanel>
                   <Button Name="SaveFps" Content="Apply launch settings" Margin="0,15,0,6" VerticalAlignment="Top"/>
                 </WrapPanel>
@@ -296,7 +233,7 @@
         </Border>
         <Grid Name="ReleasePanel" Visibility="Collapsed">
           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-          <Border Background="#19232E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="13" Margin="0,0,0,12">
+          <Border Background="#FFFFFF" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="13" Margin="0,0,0,12">
             <DockPanel>
               <ComboBox Name="Installations" DockPanel.Dock="Right" Width="280" Height="31" Margin="12,0,0,0" DisplayMemberPath="Label"
                         VerticalContentAlignment="Center" ToolTip="Switch the active installation"/>
@@ -328,7 +265,7 @@
               </ListBox.ItemTemplate>
             </ListBox>
             <TextBlock Name="ReleaseEmpty" Foreground="{StaticResource Muted}" Text="Check GitHub for available LarpCity builds." Margin="4,8,0,0" TextWrapping="Wrap"/>
-            <Border Grid.Column="2" Background="#19232E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="13">
+            <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="13">
               <DockPanel>
                 <StackPanel DockPanel.Dock="Bottom">
                   <Button Name="InstallRelease" Content="Install in a new folder" Style="{StaticResource Primary}" IsEnabled="False" Margin="0,0,0,6"/>
@@ -361,7 +298,7 @@
             <TextBlock Text="Latest game log" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center"/>
           </DockPanel>
           <TextBox Name="LogPreview" Grid.Row="2" IsReadOnly="True" FontFamily="Consolas" FontSize="12" Padding="11"
-                   Background="#17212B" Foreground="#D3E3ED" BorderBrush="{StaticResource Line}" TextWrapping="NoWrap"
+                   Background="#FFFFFF" Foreground="#283E55" BorderBrush="{StaticResource Line}" TextWrapping="NoWrap"
                    HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
         </Grid>
         <StackPanel Name="AboutPanel" Visibility="Collapsed">
@@ -375,8 +312,9 @@
         </StackPanel>
       </Grid>
     </Grid>
-    <Border Grid.Row="2" Background="#16212B" Padding="30,10">
+    <Border Grid.Row="2" Grid.ColumnSpan="2" Background="#EBEFF4" Padding="30,10">
       <TextBlock Name="Status" AutomationProperties.LiveSetting="Polite" FontSize="12" Foreground="{StaticResource Muted}" TextWrapping="Wrap"/>
     </Border>
   </Grid>
 </Window>
+

@@ -1,6 +1,7 @@
 param(
     [string]$Output = (Join-Path $PSScriptRoot 'dist'),
     [string]$Cache = (Join-Path $PSScriptRoot '.build-cache'),
+    [string]$InstallerCompiler = 'ISCC.exe',
     [switch]$PreviewBuild
 )
 $ErrorActionPreference = 'Stop'
@@ -48,6 +49,7 @@ foreach ($name in 'xboxsave.py','platforms.py') {
 foreach ($name in 'LICENSE','NOTICE','CREDITS.md') {
     Copy-Item -LiteralPath (Join-Path $garage $name) -Destination $formatTarget
 }
+Copy-Item -LiteralPath (Join-Path $src 'local_codec.py') -Destination $engine
 Copy-Item -LiteralPath (Join-Path $src 'editor_bridge.py') -Destination $engine
 $pythonZip = Join-Path $Cache 'python-embed.zip'
 if (!(Test-Path -LiteralPath $pythonZip)) {
@@ -67,17 +69,33 @@ $references = 'WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\Presentation
 $icon = Join-Path $Output 'LARP-Control.ico'
 & (Join-Path $src 'icon.ps1') -Output $icon
 $compilerOptions = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+',
-    "/win32manifest:$src\Studio.manifest", "/win32icon:$icon", "/out:$package\LARP Control.exe", "/resource:$src\Studio.xaml,Studio.xaml")
+    "/win32manifest:$src\Studio.manifest", "/win32icon:$icon", "/out:$package\LARP Control.exe", "/resource:$src\Studio.xaml,Studio.xaml", "/resource:$src\catalog.txt,catalog.txt")
 if ($PreviewBuild) { $compilerOptions += '/define:STUDIO_VERIFY' }
 $sources = Get-ChildItem -LiteralPath $src -Filter '*.cs' | ForEach-Object FullName
 & (Join-Path $framework 'csc.exe') @compilerOptions @references @sources
 Require-NativeSuccess 'Compile LARP Control'
 
+$sparkleZip = Join-Path $Cache 'WinSparkle-0.9.4.zip'
+if (!(Test-Path -LiteralPath $sparkleZip)) {
+    Invoke-WebRequest 'https://github.com/vslavik/winsparkle/releases/download/v0.9.4/WinSparkle-0.9.4.zip' -OutFile $sparkleZip
+}
+if ((Get-FileHash $sparkleZip).Hash -ne '6037DF37FC263BD1650A1C4949681A9D40FFE991D01F35892A406CB5D103C976') { throw 'WinSparkle checksum mismatch.' }
+$sparkleDir = Join-Path $Output 'updater-build'
+Expand-Archive -LiteralPath $sparkleZip -DestinationPath $sparkleDir
+$sparkle = Join-Path $sparkleDir 'WinSparkle-0.9.4'
+Copy-Item -LiteralPath (Join-Path $sparkle 'x64/Release/WinSparkle.dll') -Destination $package
+foreach ($notice in 'COPYING','COPYING.expat','AUTHORS') {
+    Copy-Item -LiteralPath (Join-Path $sparkle $notice) -Destination (Join-Path $package ("WinSparkle-" + $notice))
+}
+
 $sourceCopy = Join-Path $package 'source'
 New-Item -ItemType Directory -Path $sourceCopy | Out-Null
 Copy-Item -LiteralPath $src -Destination $sourceCopy -Recurse
-foreach ($name in 'build.ps1','README.md','LICENSE') {
+foreach ($name in 'build.ps1','installer.iss','README.md','LICENSE') {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $sourceCopy
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $package
 }
 Write-Output (Join-Path $package 'LARP Control.exe')
+
+& $InstallerCompiler "/DBuildRoot=$Output" "/O$Output" (Join-Path $PSScriptRoot "installer.iss")
+Require-NativeSuccess "Build Windows installer"

@@ -4,7 +4,7 @@ A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fie
 
 ## Use
 
-1. Extract the complete Windows x64 package and run **LARP Control.exe**. Keep the `engine` folder next to the executable.
+1. Run **LARP-Control-Setup-x64.exe** and open LARP Control from Start.
 2. Select a LarpCity installation and open **Save Editor**. For an Xbox-format LARP slot, use **Set up Xbox format** once. The app can fetch a pinned format reference or use a local Save Garage key file. It reads the reference as text and saves it locally.
 3. Choose a story slot. Edit balances, health, armour, character attributes, or available completion parts. Add a saved outfit when the character has space. **Preview edits** shows the values that would change. Cheat flags are experimental.
 4. Close the game before applying changes to a slot. Use **Backups** to restore the prior profile.
@@ -13,7 +13,7 @@ A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fie
 
 ## Build from source
 
-On Windows x64 with Git, Python 3.13, and .NET Framework 4.8 installed, run `powershell -NoProfile -File .\build.ps1`.
+On Windows x64 with Git, Python 3.13, Inno Setup 6 and .NET Framework 4.8 installed, run `powershell -NoProfile -File .\build.ps1 -InstallerCompiler <path-to-ISCC.exe>`.
 
 The build pins the Save Lab and Save Garage commits and packages a Python runtime with binary dependencies. The editor processes save data locally. GitHub is contacted for LARP update checks and when fetching the optional Xbox format reference. The distribution does not include game files, save files, or the Xbox format reference.
 
@@ -24,3 +24,4 @@ The build pins the Save Lab and Save Garage commits and packages a Python runtim
 - LARP Control is distributed under [GPL-3.0](LICENSE). Rockstar Games and the LarpCity project do not endorse this launcher.
 
 The original SaveSwap binary remains available through the repository history.
+

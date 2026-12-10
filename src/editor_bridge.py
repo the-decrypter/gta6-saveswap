@@ -2,6 +2,7 @@
 
 import contextlib
 import hashlib
+import hmac
 import json
 import struct
 import sys
@@ -11,10 +12,12 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "save-lab"))
 sys.path.insert(0, str(ROOT / "xbox-format"))
 
+sys.path.insert(0, str(ROOT))
+from local_codec import unpack_block
 import platforms
 import xboxsave
 from engine_loader import load_engine
-from savelab import changes, core
+from savelab import changes, core, stats
 from savelab.errors import LabError
 from savelab.i18n import translate
 from savelab.service import json_safe
@@ -38,7 +41,14 @@ def open_source(request, engine):
     raw, header = platforms.read_version(files, path.parent.name)
     if header.version != xboxsave.XBOX:
         raise ValueError("This folder does not contain an Xbox story slot.")
-    data, _ = xboxsave.decode(raw, keys)
+    trailer = header.end - xboxsave.TAG
+    if not hmac.compare_digest(xboxsave.save_tag(keys, raw[:trailer]), raw[trailer:header.end]):
+        raise ValueError("The slot integrity check failed.")
+    packed = xboxsave.pkcs7_unpad(xboxsave.ctr_crypt(keys, raw[xboxsave.HDR:trailer]))
+    if packed is None or len(packed) != header.clear - xboxsave.HDR:
+        raise ValueError("The packed slot size is invalid.")
+    data = unpack_block(packed, header.decoded - xboxsave.HDR)
+    xboxsave.check_jsav(data)
     name = "memory.dat" if header.slot == xboxsave.AUTOSAVE_SLOT else header.slot
     story = core.Story(path / name, data, hashlib.sha256(data).hexdigest(), core.parse_story(data, engine))
     fingerprint = ":".join(hashlib.sha256(files[part]).hexdigest() for part in PARTS)
@@ -89,7 +99,9 @@ def handle(request):
     with load_engine(ROOT / "save-lab" / "vendor" / "save-garage") as engine:
         story, raw, header, keys, fingerprint = open_source(request, engine)
         if method == "inspect":
-            return {"report": core.inspect(story, engine, list_cheats=True), "fingerprint": fingerprint}
+            report = core.inspect(story, engine, list_cheats=True)
+            report["statTable"] = core.isolated(stats.listed_rows, story.data, engine)
+            return {"report": report, "fingerprint": fingerprint}
         if method not in ("preview", "write"):
             raise ValueError("Unknown editor command.")
         if request["fingerprint"] != fingerprint:
@@ -121,3 +133,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

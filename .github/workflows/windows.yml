@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [src/**, build.ps1, .github/workflows/windows.yml]
+    paths: [src/**, build.ps1, installer.iss, .github/workflows/windows.yml]
 
 permissions:
   contents: read
@@ -18,13 +18,10 @@ jobs:
         with:
           python-version: '3.13'
           architecture: x64
-      - name: Build portable package
+      - name: Build Windows installer
         shell: pwsh
-        run: ./build.ps1
-      - name: Archive package
-        shell: pwsh
-        run: Compress-Archive -LiteralPath 'dist/LARP Control' -DestinationPath 'dist/LARP-Control-Windows-x64.zip'
+        run: ./build.ps1 -InstallerCompiler "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: LARP-Control-Windows-x64
-          path: dist/LARP-Control-Windows-x64.zip
+          path: dist/LARP-Control-Setup-x64.exe

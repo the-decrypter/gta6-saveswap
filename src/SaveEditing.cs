@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -127,8 +127,6 @@ namespace SaveStudio
         private string editorSource, fingerprint;
         private readonly List<Tuple<string, string, TextBox>> moneyFields = new List<Tuple<string, string, TextBox>>();
         private readonly List<Tuple<string, CheckBox>> completionFields = new List<Tuple<string, CheckBox>>();
-        private readonly List<Tuple<string, ComboBox>> outfitFields = new List<Tuple<string, ComboBox>>();
-        private ComboBox cheatChoice;
         private TextBox health;
         private CheckBox armour, attributes;
         private bool loadingSlots;
@@ -150,14 +148,13 @@ namespace SaveStudio
 
         private void ClearEditor()
         {
+            activeReport = null;
             editingSlot = null;
             editorSource = fingerprint = null;
             moneyFields.Clear();
             completionFields.Clear();
-            outfitFields.Clear();
             health = null;
             armour = attributes = null;
-            cheatChoice = null;
             Get<StackPanel>("EditFields").Children.Clear();
             Get<TextBlock>("EditorTitle").Text = "Select a story slot";
             Get<TextBlock>("EditorSummary").Text = "Choose an installed slot or open a decrypted save.";
@@ -177,14 +174,10 @@ namespace SaveStudio
                 {
                     await Run("Reading story slot names…", () =>
                     {
-                        var names = SaveBridge.Call("list", "slots", slots.Select(slot => new
+                        foreach (var slot in slots)
                         {
-                            id = slot.Container, source = Path.Combine(slot.Folder, "0")
-                        }).ToArray());
-                        foreach (var row in SaveBridge.Rows(names, "slots"))
-                        {
-                            var match = slots.FirstOrDefault(slot => slot.Container == SaveBridge.Text(row, "id"));
-                            if (match != null) match.Name = SaveBridge.Text(row, "name");
+                            string title = LocalDecoder.Title(Path.Combine(slot.Folder, "0"));
+                            if (!String.IsNullOrWhiteSpace(title)) slot.Name = title;
                         }
                         return slots.Count + (slots.Count == 1 ? " story slot found." : " story slots found.");
                     });
@@ -259,14 +252,15 @@ namespace SaveStudio
                 Dictionary<string, object> opened = null;
                 await Run("Reading the story save…", () =>
                 {
-                    opened = SaveBridge.Call("inspect", "source", source, "larp", slot != null, "keys", SaveBridge.FormatFile);
-                    return "Save opened. Choose what you want to change.";
+                    opened = LocalDecoder.Inspect(source, slot != null);
+                    return SaveBridge.Text(opened, "decodeStatus");
                 });
                 if (opened == null) return;
                 editingSlot = slot;
                 editorSource = source;
                 fingerprint = SaveBridge.Text(opened, "fingerprint");
                 BuildFields(SaveBridge.Map(SaveBridge.Value(opened, "report")));
+                Get<TextBlock>("EditorSummary").Text += "  ·  " + SaveBridge.Text(opened, "decodeStatus");
                 Get<Button>("ApplyEdits").Content = slot == null ? "Export edited copy" : "Save to slot";
                 Get<TextBlock>("EditorHint").Text = slot == null ? "Edits export to a new file." : "A profile backup is created before saving.";
                 Get<Button>("PreviewEdits").IsEnabled = Get<Button>("ApplyEdits").IsEnabled = true;
@@ -286,7 +280,29 @@ namespace SaveStudio
                 summary += "  ·  " + percent.ToString("0.0") + "% completion";
             Get<TextBlock>("EditorSummary").Text = summary;
 
-            Section(panel, "Money");
+            activeReport = report;
+            extraChoices.Clear();
+            profileFields.Clear();
+            statDraft.Clear();
+            var tabs = new ComboBox { Margin = new Thickness(0,0,0,12), MinHeight = 32 };
+            panel.Children.Add(tabs);
+            var pages = new List<StackPanel>();
+            Action<string> category = title =>
+            {
+                panel = new StackPanel { Visibility = Visibility.Collapsed };
+                pages.Add(panel);
+                Get<StackPanel>("EditFields").Children.Add(panel);
+                tabs.Items.Add(title);
+            };
+            tabs.SelectionChanged += (_, __) => {
+                for (int i = 0; i < pages.Count; i++) pages[i].Visibility = i == tabs.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
+            };
+            category("Overview");
+            AddOverview(panel, report);
+            category("Money");
+            var maxButtons = new List<Action>();
+            stacks = Toggle(panel, "Allow extra bank stacks (experimental)");
+            ActionButton(panel, "All balances to max", () => maxButtons.ForEach(set => set()));
             var money = SaveBridge.Map(SaveBridge.Value(report, "money"));
             foreach (var row in SaveBridge.Rows(money, "items"))
             {
@@ -295,12 +311,22 @@ namespace SaveStudio
                     owner == "jason" ? "Jason’s cash" : "Lucía’s cash";
                 string limit = SaveBridge.Text(row, "max");
                 var box = Input(panel, label, amount, "Maximum $" + limit);
+                Action max = () => box.Text = stacks.IsChecked == true && SaveBridge.Value(row, "maxStacks") != null ? SaveBridge.Text(row,"maxStacks") : limit;
+                maxButtons.Add(max);
+                ActionButton(panel, "To max", max);
                 moneyFields.Add(Tuple.Create(SaveBridge.Text(row, "id"), amount, box));
             }
             if (moneyFields.Count == 0)
-                panel.Children.Add(new TextBlock { Text = "This save has no editable balances.", Foreground = MakeBrush("#A6B5C3") });
+                panel.Children.Add(new TextBlock { Text = "This save has no editable balances.", Foreground = MakeBrush("#506175") });
 
-            Section(panel, "Characters");
+            category("Characters");
+            var players = SaveBridge.Map(SaveBridge.Value(report,"players"));
+            foreach (string who in new[] { "lucia", "jason" })
+            {
+                var player = SaveBridge.Map(SaveBridge.Value(players, who));
+                if (player.ContainsKey("profile"))
+                    profileFields[who] = Input(panel, who == "lucia" ? "Lucía’s criminal profile" : "Jason’s criminal profile", "", "Current " + SaveBridge.Text(player,"profile") + "  ·  −100 to 4");
+            }
             var world = SaveBridge.Map(SaveBridge.Value(report, "world"));
             var capacities = SaveBridge.Map(SaveBridge.Value(report, "capacities"));
             if (!Object.Equals(SaveBridge.Value(world, "available"), false))
@@ -312,51 +338,46 @@ namespace SaveStudio
             if (!Object.Equals(SaveBridge.Value(capacities, "available"), false))
                 attributes = Toggle(panel, "Max character capacities and attributes");
 
-            foreach (var character in SaveBridge.Rows(SaveBridge.Map(SaveBridge.Value(report, "outfits")), "characters"))
+            category("Saved outfits");
+            foreach (var character in SaveBridge.Rows(SaveBridge.Map(SaveBridge.Value(report,"outfits")), "characters"))
             {
-                var outfits = SaveBridge.Rows(character, "outfits").Where(row => SaveBridge.Text(row, "state") == "add").ToList();
-                if (outfits.Count == 0) continue;
-                if (outfitFields.Count == 0) Section(panel, "Saved outfits");
-                var choice = new ComboBox { MinHeight = 32, Margin = new Thickness(0, 0, 10, 8) };
-                choice.Items.Add(new ComboBoxItem { Content = SaveBridge.Text(character, "name") + " · Keep current outfits" });
-                foreach (var row in outfits)
+                string who = SaveBridge.Text(character,"key");
+                Section(panel, SaveBridge.Text(character,"name"));
+                foreach (var outfit in SaveBridge.Rows(character,"outfits"))
                 {
-                    string variant = SaveBridge.Text(row, "variant");
-                    choice.Items.Add(new ComboBoxItem { Tag = SaveBridge.Text(row, "id"), Content =
-                        SaveBridge.Text(row, "name") + (String.IsNullOrWhiteSpace(variant) ? "" : " · " + variant.Replace('_', ' ')) });
+                    string state = SaveBridge.Text(outfit,"state");
+                    var check = Toggle(panel, SaveBridge.Text(outfit,"name") + "  " + SaveBridge.Text(outfit,"variant").Replace('_',' '));
+                    check.IsEnabled = state == "add" || state == "no_room";
+                    check.ToolTip = state.Replace('_',' ');
+                    extraChoices.Add(Tuple.Create(who + ".add", SaveBridge.Text(outfit,"id"), check));
                 }
-                choice.SelectedIndex = 0;
-                panel.Children.Add(choice);
-                outfitFields.Add(Tuple.Create(SaveBridge.Text(character, "key"), choice));
+                foreach (var saved in SaveBridge.Rows(character,"slots").Where(r => Object.Equals(SaveBridge.Value(r,"removable"),true)))
+                    extraChoices.Add(Tuple.Create(who + ".clear", SaveBridge.Text(saved,"slot"), Toggle(panel, "Remove outfit in slot " + SaveBridge.Text(saved,"number") + " (experimental)")));
             }
-
-            var available = SaveBridge.Rows(progress, "parts").Where(row =>
-                Object.Equals(SaveBridge.Value(row, "available"), true) && SaveBridge.Text(row, "risk") == "tested").ToList();
-            if (available.Count > 0)
+            category("Completion");
+            var tested = new List<CheckBox>();
+            ActionButton(panel, "Select tested parts", () => tested.ForEach(c => c.IsChecked = true));
+            foreach (var row in SaveBridge.Rows(progress,"parts"))
             {
-                Section(panel, "Completion");
-                foreach (var row in available)
-                {
-                    string key = SaveBridge.Text(row, "key");
-                    string label = key == "gyms" ? "Gym memberships" : key == "activities" ? "Meditation spots" :
-                        key == "fencing" ? "Fencing checklist" : key == "discovery" ? "Map discoveries" : key;
-                    completionFields.Add(Tuple.Create(key, Toggle(panel, label)));
-                }
+                string key = SaveBridge.Text(row,"key"), risk = SaveBridge.Text(row,"risk");
+                var check = Toggle(panel, Char.ToUpperInvariant(key[0]) + key.Substring(1) + "  ·  " + risk);
+                check.IsEnabled = Object.Equals(SaveBridge.Value(row,"available"),true);
+                if (check.IsEnabled && risk == "tested") tested.Add(check);
+                completionFields.Add(Tuple.Create(key,check));
             }
-
-            var cheats = SaveBridge.Map(SaveBridge.Value(report, "cheats"));
-            var availableCheats = SaveBridge.Rows(cheats, "entries").Where(c =>
-                Object.Equals(SaveBridge.Value(c, "unlocked"), false) && !String.IsNullOrWhiteSpace(SaveBridge.Text(c, "name"))).ToList();
-            if (availableCheats.Count > 0)
+            category("Cheat unlocks");
+            earlyCheats = Toggle(panel, "Allow cheats before the story ending (experimental)");
+            ActionButton(panel, "Select all available", () => extraChoices.Where(c => c.Item1 == "cheats" && c.Item3.IsEnabled).ToList().ForEach(c => c.Item3.IsChecked = true));
+            foreach (var row in SaveBridge.Rows(SaveBridge.Map(SaveBridge.Value(report,"cheats")), "entries"))
             {
-                Section(panel, "Cheat unlocks · Experimental");
-                cheatChoice = new ComboBox { MinHeight = 32, Margin = new Thickness(0, 0, 10, 8) };
-                cheatChoice.Items.Add(new ComboBoxItem { Content = "Leave unlocks as they are" });
-                foreach (var cheat in availableCheats) cheatChoice.Items.Add(new ComboBoxItem
-                { Content = SaveBridge.Text(cheat, "name"), Tag = SaveBridge.Text(cheat, "id") });
-                cheatChoice.SelectedIndex = 0;
-                panel.Children.Add(cheatChoice);
+                bool unlocked = Object.Equals(SaveBridge.Value(row,"unlocked"),true);
+                var check = Toggle(panel, SaveBridge.Text(row,"name") + (unlocked ? "  ·  Unlocked" : ""));
+                check.IsEnabled = !unlocked;
+                extraChoices.Add(Tuple.Create("cheats", SaveBridge.Text(row,"id"),check));
             }
+            category("Raw stats");
+            AddStats(panel, report);
+            tabs.SelectedIndex = 0;
         }
 
         private static void Section(StackPanel panel, string name)
@@ -367,7 +388,7 @@ namespace SaveStudio
 
         private static CheckBox Toggle(StackPanel panel, string label)
         {
-            var check = new CheckBox { Content = label, Foreground = MakeBrush("#EFF6F7"), Margin = new Thickness(0, 0, 0, 8) };
+            var check = new CheckBox { Content = label, Foreground = MakeBrush("#192432"), Margin = new Thickness(0, 0, 0, 8) };
             panel.Children.Add(check);
             return check;
         }
@@ -379,9 +400,9 @@ namespace SaveStudio
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(126) });
             var description = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             description.Children.Add(new TextBlock { Text = label, FontWeight = FontWeights.SemiBold });
-            description.Children.Add(new TextBlock { Text = note, Foreground = MakeBrush("#A6B5C3"), FontSize = 11, Margin = new Thickness(0, 3, 0, 0) });
+            description.Children.Add(new TextBlock { Text = note, Foreground = MakeBrush("#506175"), FontSize = 11, Margin = new Thickness(0, 3, 0, 0) });
             var box = new TextBox { Text = text, Padding = new Thickness(7, 5, 7, 5), VerticalAlignment = VerticalAlignment.Center,
-                Foreground = MakeBrush("#EFF6F7"), Background = MakeBrush("#111A24"), BorderBrush = MakeBrush("#435565") };
+                Foreground = MakeBrush("#192432"), Background = MakeBrush("#FFFFFF"), BorderBrush = MakeBrush("#BEC8D2") };
             System.Windows.Automation.AutomationProperties.SetName(box, label);
             Grid.SetColumn(box, 1);
             grid.Children.Add(description);
@@ -413,27 +434,44 @@ namespace SaveStudio
                 characters["health"] = value;
             }
             if (characters.Count > 0) plan["character"] = characters;
-            var outfits = new Dictionary<string, object>();
-            foreach (var entry in outfitFields)
+            var profiles = new Dictionary<string, object>();
+            foreach (var field in profileFields.Where(f => f.Value.Text.Trim().Length != 0))
+                profiles[field.Key] = Decimal.Parse(field.Value.Text, CultureInfo.InvariantCulture);
+            if (profiles.Count != 0) { characters["profiles"] = profiles; plan["character"] = characters; }
+            if (money.Count != 0 && stacks.IsChecked == true) plan["moneyStacks"] = true;
+            var chosen = extraChoices.Where(c => c.Item3.IsChecked == true).ToList();
+            var outfits = new Dictionary<string,object>();
+            foreach (var who in new[] { "lucia", "jason" })
             {
-                var item = entry.Item2.SelectedItem as ComboBoxItem;
-                if (item != null && item.Tag != null) outfits[entry.Item1] = new { add = new[] { (string)item.Tag } };
+                var spec = new Dictionary<string,object>();
+                foreach (var op in new[] { "add", "clear" })
+                {
+                    var ids = chosen.Where(c => c.Item1 == who + "." + op).Select(c => c.Item2).ToArray();
+                    if (ids.Length > 0) spec[op] = ids;
+                }
+                if (spec.Count > 0) outfits[who] = spec;
             }
-            if (outfits.Count > 0) plan["outfits"] = outfits;
-            var parts = completionFields.Where(entry => entry.Item2.IsChecked == true).Select(entry => entry.Item1).ToArray();
-            if (parts.Length > 0) plan["completion"] = new { parts };
-            var cheat = cheatChoice == null ? null : cheatChoice.SelectedItem as ComboBoxItem;
-            if (cheat != null && cheat.Tag != null) plan["cheats"] = new[] { (string)cheat.Tag };
+            if (outfits.Count != 0) plan["outfits"] = outfits;
+            var cheats = chosen.Where(c => c.Item1 == "cheats").Select(c => c.Item2).ToArray();
+            if (cheats.Length > 0) plan["cheats"] = cheats;
+            if (earlyCheats.IsChecked == true) { if (cheats.Length == 0) throw new IOException("Select a cheat to enable before the ending."); plan["allowBeforeEnding"] = true; }
+            var parts = completionFields.Where(c => c.Item2.IsChecked == true).Select(c => c.Item1).ToArray();
+            if (parts.Length != 0) plan["completion"] = new { parts };
+            if (advanced.IsChecked == true && statDraft.Count != 0)
+            {
+                plan["advanced"] = true;
+                plan["stats"] = statDraft.Select(f => new { key = f.Key, value = f.Value }).ToArray();
+            }
             if (plan.Count == 0) throw new IOException("Choose a value or checklist item to edit.");
             return plan;
         }
 
-        private async void ReviewEdits(bool install)
+        private async void ReviewEdits(bool install, Dictionary<string, object> preset = null)
         {
             if (String.IsNullOrWhiteSpace(editorSource)) return;
             try
             {
-                var plan = BuildPlan();
+                var plan = preset ?? BuildPlan();
                 string source = editorSource, hash = fingerprint;
                 Slot slot = editingSlot;
                 if (install && slot != null) Engine.EnsureClosed();
@@ -450,7 +488,7 @@ namespace SaveStudio
                 if (lines.Count == 0) { Status("The selected edits did not change this save."); return; }
                 var changes = new TextBox { Text = String.Join(Environment.NewLine, lines), TextWrapping = TextWrapping.Wrap,
                     IsReadOnly = true, MaxHeight = 225, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-                    Background = MakeBrush("#111A24"), Foreground = MakeBrush("#EFF6F7"), Padding = new Thickness(8) };
+                    Background = MakeBrush("#FFFFFF"), Foreground = MakeBrush("#192432"), Padding = new Thickness(8) };
                 if (Dialog("Review save changes", slot == null ? "The original file stays available." : "The launcher backs up your profile before replacing the selected slot.",
                     changes, new[] { install ? (slot == null ? "Export copy" : "Apply to slot") : "Done" }) != 1 || !install) return;
                 string destination;

@@ -19,8 +19,8 @@ using WinForms = System.Windows.Forms;
 [assembly: AssemblyTitle("LARP Control")]
 [assembly: AssemblyProduct("LARP Control")]
 [assembly: AssemblyDescription("LarpCity updates, launch settings, GTA VI saves and diagnostics")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyFileVersion("3.1.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace SaveStudio
@@ -76,7 +76,7 @@ namespace SaveStudio
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }
-            Click("HomeNav", () => ShowPage("Home"));
+            BindPro();
             Click("EditorNav", () => ShowPage("Editor"));
             Click("AboutNav", () => ShowPage("About"));
             Get<TextBox>("FindTool").TextChanged += (_, __) => FilterMenu();
@@ -179,13 +179,15 @@ namespace SaveStudio
         private void ShowPage(string name)
         {
             page = name;
-            foreach (string tab in new[] { "Home", "Launch", "Release", "Editor", "Backup", "Tools", "About" })
+            foreach (string tab in new[] { "Home", "Launch", "Release", "Editor", "Backup", "Tools", "About", "Store", "Update" })
             {
                 Get<FrameworkElement>(tab + "Panel").Visibility = tab == page ? Visibility.Visible : Visibility.Collapsed;
             }
             string heading, subtitle;
             switch (name)
             {
+                case "Store": heading = "Mod Store"; subtitle = "50 story-mode unlocks. Select a save in the editor to review an unlock."; break;
+                case "Update": heading = "Launcher updates"; subtitle = ""; break;
                 case "Home": heading = "Control panel"; subtitle = ""; break;
                 case "Editor": heading = "Save Editor"; subtitle = "Edit local story progress, preview the changes, then save."; break;
                 case "About": heading = "About LARP Control"; subtitle = "Project and editing engine credits."; break;
@@ -195,9 +197,11 @@ namespace SaveStudio
                 default: heading = "Ready to play"; subtitle = "Choose a console profile and adjust your launch settings."; break;
             }
             Get<FrameworkElement>("SectionTitle").Visibility = page == "Home" ? Visibility.Collapsed : Visibility.Visible;
-            Get<Button>("HomeNav").Visibility = page == "Home" ? Visibility.Collapsed : Visibility.Visible;
+            foreach (string item in new[] { "Editor", "Backup", "Store", "Home" })
+                Get<Button>(item + "Rail").Background = MakeBrush(item == (new[] { "Editor", "Backup", "Store", "Launch" }.Contains(name) ? name : "Home") ? "#D5E5F6" : "#EBEFF4");
             Get<TextBlock>("Heading").Text = heading;
             Get<TextBlock>("Subheading").Text = subtitle;
+            if (name == "Store") UpdateCatalogSelection();
             if (name == "Backup") LoadBackups();
             if (name == "Launch") UpdateSetup();
             if (name == "Release") LoadInstallations();
@@ -360,7 +364,7 @@ namespace SaveStudio
                 string destination = ReleaseEngine.SuggestedDestination(source, release);
                 if (Dialog("Install " + release.Tag + "?", "Copy your current installation and apply the verified " +
                     (release.Preview ? "test build" : "stable build") + " in a new folder. Saves can progress independently after you switch.",
-                    new TextBlock { Text = destination, TextWrapping = TextWrapping.Wrap, Foreground = MakeBrush("#BAC8D4") },
+                    new TextBlock { Text = destination, TextWrapping = TextWrapping.Wrap, Foreground = MakeBrush("#506175") },
                     new[] { "Install build" }) != 1) return;
                 bool installed = false;
                 await Run("Preparing the LARP update…", () =>
@@ -466,11 +470,11 @@ namespace SaveStudio
             int option = 0;
             var popup = new Window { Owner = window, Title = title, WindowStartupLocation = WindowStartupLocation.CenterOwner,
                 Width = 458, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, ShowInTaskbar = false,
-                Background = MakeBrush("#18222D"), Foreground = MakeBrush("#F0F5F9"), FontFamily = window.FontFamily };
+                Background = MakeBrush("#F6F7F9"), Foreground = MakeBrush("#192432"), FontFamily = window.FontFamily };
             var panel = new StackPanel { Margin = new Thickness(21) };
             panel.Children.Add(new TextBlock { Text = title, FontSize = 23, Foreground = popup.Foreground });
             panel.Children.Add(new TextBlock { Text = explanation, TextWrapping = TextWrapping.Wrap,
-                Foreground = MakeBrush("#BAC8D4"), Margin = new Thickness(0, 9, 0, 12), FontSize = 14 });
+                Foreground = MakeBrush("#506175"), Margin = new Thickness(0, 9, 0, 12), FontSize = 14 });
             if (content != null) panel.Children.Add(content);
             var controls = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
             var labels = new[] { "Cancel" }.Concat(choices.Reverse()).ToArray();
@@ -629,3 +633,4 @@ namespace SaveStudio
 #endif
     }
 }
+

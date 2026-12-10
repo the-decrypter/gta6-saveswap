@@ -4,7 +4,7 @@ Add-Type -AssemblyName System.Drawing
 $bitmap = [Drawing.Bitmap]::new(64, 64, [Drawing.Imaging.PixelFormat]::Format32bppArgb)
 $graphics = [Drawing.Graphics]::FromImage($bitmap)
 $outline = [Drawing.Drawing2D.GraphicsPath]::new()
-$fill = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(166, 242, 217))
+$fill = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(22, 92, 167))
 $ink = [Drawing.Pen]::new([Drawing.Color]::FromArgb(21, 50, 44), 4.2)
 $png = [IO.MemoryStream]::new()
 try {
@@ -17,10 +17,10 @@ try {
     $graphics.FillPath($fill, $outline)
     $ink.StartCap = $ink.EndCap = [Drawing.Drawing2D.LineCap]::Round
     $ink.LineJoin = [Drawing.Drawing2D.LineJoin]::Round
-    $graphics.DrawLines($ink, [Drawing.Point[]]@([Drawing.Point]::new(15,19), [Drawing.Point]::new(15,45), [Drawing.Point]::new(29,45)))
-    $graphics.DrawPolygon($ink, [Drawing.Point[]]@([Drawing.Point]::new(41,18), [Drawing.Point]::new(29,32),
-        [Drawing.Point]::new(40,32), [Drawing.Point]::new(34,46), [Drawing.Point]::new(51,28),
-        [Drawing.Point]::new(41,28), [Drawing.Point]::new(46,18)))
+    $white = [Drawing.Brushes]::White
+    $graphics.FillRectangle($white, 13, 12, 9, 40)
+    $graphics.FillRectangle($white, 20, 43, 25, 9)
+    $graphics.FillPolygon($white, [Drawing.Point[]]@([Drawing.Point]::new(31,12), [Drawing.Point]::new(52,24), [Drawing.Point]::new(31,36)))
     $bitmap.Save($png, [Drawing.Imaging.ImageFormat]::Png)
     $writer = [IO.BinaryWriter]::new([IO.File]::Open($Output, [IO.FileMode]::Create))
     try {
