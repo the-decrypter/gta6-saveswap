@@ -44,8 +44,8 @@
       <Setter Property="HorizontalContentAlignment" Value="Left"/>
       <Setter Property="Margin" Value="0,0,0,7"/>
       <Setter Property="MinHeight" Value="42"/>
-      <Setter Property="Background" Value="#FFFFFF"/>
-      <Setter Property="BorderBrush" Value="#FFFFFF"/>
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
     </Style>
     <Style TargetType="ListBoxItem">
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -80,9 +80,9 @@
           <Button Name="ChooseLarp" Content="Change installation" Margin="14,0,0,0" MinHeight="30"/>
         </StackPanel>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <Border Width="34" Height="34" Background="#165CA7" CornerRadius="8"><Viewbox Margin="7"><Path Fill="White" Data="M 1,1 L 7,1 7,16 18,16 18,22 1,22 Z M 11,1 L 22,7 11,13 Z"/></Viewbox></Border>
+          <Border Width="36" Height="36" Background="#165CA7" CornerRadius="9"><Grid><Viewbox Name="BrandGlyph" Margin="7"><Path Fill="White" Data="M 1,1 L 7,1 7,16 18,16 18,22 1,22 Z M 11,1 L 22,7 11,13 Z"/></Viewbox><Image Name="BrandLogo" Stretch="UniformToFill" Visibility="Collapsed"/></Grid></Border>
           <TextBlock Text="LARP Control" FontSize="20" Margin="10,0,0,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
-          <TextBlock Text="3.1.0 Pro" Margin="10,0" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+          <TextBlock Text="3.1.2 Pro" Margin="10,0" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
         </StackPanel>
       </DockPanel>
     </Border>
@@ -98,6 +98,7 @@
     <Grid Grid.Row="1" Grid.Column="1" Margin="24,20,24,8">
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
       <StackPanel Name="SectionTitle" Margin="0,0,0,17">
+        <Button Name="BackSettings" Content="← Back to Settings" HorizontalAlignment="Left" MinHeight="28" Padding="10,4" Margin="0,0,0,8" Visibility="Collapsed"/>
         <TextBlock Name="Heading" FontSize="31" FontWeight="SemiBold"/>
         <TextBlock Name="Subheading" Foreground="{StaticResource Muted}" FontSize="14" Margin="0,4,0,0"/>
       </StackPanel>
@@ -116,16 +117,81 @@
             <TextBlock Name="NoTools" Text="No matching settings." Visibility="Collapsed"/>
           </StackPanel>
         </ScrollViewer>
-        <DockPanel Name="StorePanel" Visibility="Collapsed">
-          <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12">
-            <Button Name="StoreApply" Content="Review unlock" Style="{StaticResource Primary}"/>
-            <TextBlock Name="StoreHint" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
-          </StackPanel>
-          <TextBox DockPanel.Dock="Top" Name="StoreSearch" AutomationProperties.Name="Search catalog" Padding="10,7" Margin="0,0,0,10"/>
-          <ListBox Name="Catalog" Background="Transparent" BorderThickness="0"/>
-        </DockPanel>
+        <Grid Name="StorePanel" Visibility="Collapsed">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Name="OpenModsFolder" Content="Open mods folder" Margin="0,0,8,0"/>
+              <Button Name="ModeRuntimeMods" Content="GitHub Mods &amp; Menus (16)" Style="{StaticResource Primary}" Margin="0,0,6,0"/>
+              <Button Name="ModeSaveCheats" Content="Story Save Unlocks (50)"/>
+            </StackPanel>
+            <TextBox Name="StoreSearch" Width="290" HorizontalAlignment="Left" AutomationProperties.Name="Search Mod Store"
+                     Padding="10,7" Background="#FFFFFF" BorderBrush="#B9C5D2" Foreground="{StaticResource Text}"/>
+          </DockPanel>
+          <Grid Name="RuntimeModsView" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="16"/>
+              <ColumnDefinition Width="345"/>
+            </Grid.ColumnDefinitions>
+            <ListBox Name="ModStoreList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel>
+                    <DockPanel>
+                      <TextBlock DockPanel.Dock="Right" Text="{Binding StatusBadge}" Foreground="{StaticResource Accent}" FontSize="11" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding KeyBanner}" Foreground="#0F5EA8" FontWeight="SemiBold" FontSize="12" Margin="0,4,0,2"/>
+                    <TextBlock Text="{Binding CompatibilityNote}" Foreground="{StaticResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="11" Padding="16">
+              <DockPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                  <Button Name="ModInstallBtn" Content="Download &amp; Install" Style="{StaticResource Primary}" Margin="0,0,0,7"/>
+                  <Grid Margin="0,0,0,7">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Button Name="ModToggleBtn" Content="Disable" IsEnabled="False"/>
+                    <Button Name="ModRemoveBtn" Grid.Column="2" Content="Uninstall" IsEnabled="False"/>
+                  </Grid>
+                  <Button Name="ModGitHubBtn" Content="View on GitHub"/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <StackPanel>
+                    <TextBlock Name="ModDetailTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Name="ModDetailAuthor" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,3,0,10"/>
+                    <Border Background="#E8F1FB" BorderBrush="#B6D0EE" BorderThickness="1" CornerRadius="8" Padding="11,9" Margin="0,0,0,11">
+                      <StackPanel>
+                        <TextBlock Text="WHAT BUTTON TO PRESS IN GAME" FontSize="10" FontWeight="Bold" Foreground="#165CA7"/>
+                        <TextBlock Name="ModDetailKeys" FontSize="14" FontWeight="SemiBold" Foreground="#102A43" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        <TextBlock Name="ModDetailExtraKeys" FontSize="11" Foreground="#334E68" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </Border>
+                    <TextBlock Name="ModDetailDesc" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <TextBlock Text="GitHub Installation Method" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,3"/>
+                    <TextBlock Name="ModDetailInstall" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <TextBlock Name="ModDetailConflict" Foreground="#B06000" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </Border>
+          </Grid>
+          <DockPanel Name="SaveCheatsView" Grid.Row="1" Visibility="Collapsed">
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,12,0,0">
+              <Button Name="StoreApply" Content="Review unlock" Style="{StaticResource Primary}"/>
+              <TextBlock Name="StoreHint" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap"/>
+            </StackPanel>
+            <ListBox Name="Catalog" Background="Transparent" BorderThickness="0"/>
+          </DockPanel>
+        </Grid>
         <StackPanel Name="UpdatePanel" Visibility="Collapsed">
-          <TextBlock Text="LARP Control 3.1.0 Pro" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
+          <TextBlock Text="LARP Control 3.1.2 Pro" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
           <CheckBox Name="AutoUpdate" Content="Automatically check for stable updates"/>
           <Button Name="CheckApp" Content="Check for updates" HorizontalAlignment="Left" Margin="0,20,0,8"/>
           <TextBlock Name="AppUpdateStatus" Text="Updates are verified before installation." TextWrapping="Wrap"/>
@@ -160,8 +226,22 @@
                 <TextBlock Name="EditorHint" Foreground="{StaticResource Muted}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0"/>
               </DockPanel>
               <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
-                <TextBlock Name="EditorTitle" Text="Select a story slot" FontSize="23" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                <TextBlock Name="EditorSummary" Text="Choose an installed slot or open a decrypted save." Foreground="{StaticResource Muted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ComboBox Name="EditorLang" Width="88" Height="30" VerticalContentAlignment="Center" Margin="0,0,8,0" ToolTip="Save Lab language">
+                      <ComboBoxItem Content="English" Tag="en" IsSelected="True"/>
+                      <ComboBoxItem Content="Español" Tag="es"/>
+                    </ComboBox>
+                    <Button Name="ForceRedecode" Content="Re-decode" MinHeight="30" Padding="10,4" IsEnabled="False"/>
+                  </StackPanel>
+                  <TextBlock Name="EditorTitle" Text="Select a story slot" FontSize="23" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                </DockPanel>
+                <WrapPanel Margin="0,5,0,0">
+                  <TextBlock Name="EditorSummary" Text="Choose an installed slot or open a decrypted save." Foreground="{StaticResource Muted}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                  <Border Name="DecodeBadge" Background="#E8F0FE" CornerRadius="6" Padding="8,2" Margin="10,0,0,0" Visibility="Collapsed">
+                    <TextBlock Name="DecodeBadgeText" FontSize="11" FontWeight="SemiBold" Foreground="#165CA7"/>
+                  </Border>
+                </WrapPanel>
               </StackPanel>
               <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Name="EditFields"/>
@@ -287,7 +367,9 @@
             <Button Name="OpenProfile" Content="Save profile" Margin="0,0,7,6"/>
             <Button Name="OpenCache" Content="Shader cache" Margin="0,0,7,6"/>
             <Button Name="OpenControls" Content="Edit controls.ini" Margin="0,0,7,6"/>
+            <Button Name="OpenOptions" Content="Edit options.ini" Margin="0,0,7,6"/>
             <Button Name="OpenSettings" Content="Edit game settings" Margin="0,0,7,6"/>
+            <Button Name="CopyNvProfile" Content="Copy NVIDIA 2GB heap cmd" Margin="0,0,7,6"/>
           </WrapPanel>
           <DockPanel Grid.Row="1" Margin="0,0,0,9">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">

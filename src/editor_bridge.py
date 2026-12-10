@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import json
 import struct
+import time
 import sys
 from pathlib import Path
 
@@ -96,19 +97,21 @@ def handle(request):
             except (ValueError, OSError, LabError, xboxsave.XboxSaveError):
                 continue
         return {"slots": result}
+    lang = request.get("lang") if request.get("lang") in ("en", "es") else "en"
     with load_engine(ROOT / "save-lab" / "vendor" / "save-garage") as engine:
+        started = time.perf_counter()
         story, raw, header, keys, fingerprint = open_source(request, engine)
         if method == "inspect":
             report = core.inspect(story, engine, list_cheats=True)
             report["statTable"] = core.isolated(stats.listed_rows, story.data, engine)
-            return {"report": report, "fingerprint": fingerprint}
+            return {"report": report, "fingerprint": fingerprint, "decodeMs": int((time.perf_counter() - started) * 1000)}
         if method not in ("preview", "write"):
             raise ValueError("Unknown editor command.")
         if request["fingerprint"] != fingerprint:
             raise ValueError("The source changed. Reopen the save before editing it.")
         plan = request["plan"]
         result, log = core.apply(story, plan, engine)
-        summary = changes.describe(story.data, result, plan, log, engine, "en")
+        summary = changes.describe(story.data, result, plan, log, engine, lang)
         if method == "write":
             if result == story.data:
                 raise ValueError("The selected edits did not change this save.")
@@ -117,15 +120,18 @@ def handle(request):
 
 
 def main():
+    lang = "en"
     try:
         sys.stdin.reconfigure(encoding="utf-8")
         sys.stdout.reconfigure(encoding="utf-8")
         request = json.loads(sys.stdin.readline())
+        if isinstance(request, dict) and request.get("lang") in ("en", "es"):
+            lang = request["lang"]
         with contextlib.redirect_stdout(sys.stderr):
             result = handle(request)
         reply = {"result": json_safe(result)}
     except LabError as error:
-        reply = {"error": translate("en", error.message_id, **error.values)}
+        reply = {"error": translate(lang, error.message_id, **error.values)}
     except (OSError, ValueError, KeyError, TypeError, struct.error, xboxsave.XboxSaveError) as error:
         reply = {"error": str(error)}
     print(json.dumps(reply, ensure_ascii=True, allow_nan=False), flush=True)

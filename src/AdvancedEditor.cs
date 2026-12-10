@@ -81,13 +81,23 @@ namespace SaveStudio
                 try
                 {
                     object next;
-                    if (row.Kind == "bool") next = Boolean.Parse(value.Text);
-                    else if (row.Kind == "float") next = Double.Parse(value.Text,CultureInfo.InvariantCulture);
-                    else next = Int64.Parse(value.Text,CultureInfo.InvariantCulture);
+                    string raw = value.Text.Trim();
+                    if (row.Kind == "bool") next = (raw == "1") ? true : (raw == "0") ? false : Boolean.Parse(raw);
+                    else if (row.Kind == "float") next = Double.Parse(raw, CultureInfo.InvariantCulture);
+                    else next = Int64.Parse(raw, CultureInfo.InvariantCulture);
                     statDraft[row.Key] = next;
                     note.Text = statDraft.Count + " staged. Preview edits to review.";
                 }
                 catch (Exception e) { note.Text = e.Message; }
+            });
+            ActionButton(panel, "Unstage selected", () => {
+                var row = list.SelectedItem as StatRow;
+                if (row != null && statDraft.Remove(row.Key))
+                    note.Text = statDraft.Count + " staged.";
+            });
+            ActionButton(panel, "Clear all staged", () => {
+                statDraft.Clear();
+                note.Text = "All staged raw stat edits cleared.";
             });
             panel.Children.Add(note);
         }

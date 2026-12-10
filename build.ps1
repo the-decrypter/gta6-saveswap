@@ -69,7 +69,7 @@ $references = 'WPF\WindowsBase.dll','WPF\PresentationCore.dll','WPF\Presentation
 $icon = Join-Path $Output 'LARP-Control.ico'
 & (Join-Path $src 'icon.ps1') -Output $icon
 $compilerOptions = @('/nologo', '/target:winexe', '/platform:x64', '/optimize+',
-    "/win32manifest:$src\Studio.manifest", "/win32icon:$icon", "/out:$package\LARP Control.exe", "/resource:$src\Studio.xaml,Studio.xaml", "/resource:$src\catalog.txt,catalog.txt")
+    "/win32manifest:$src\Studio.manifest", "/win32icon:$icon", "/out:$package\LARP Control.exe", "/resource:$src\Studio.xaml,Studio.xaml", "/resource:$src\catalog.txt,catalog.txt", "/resource:$PSScriptRoot\assets\logo.png,logo.png")
 if ($PreviewBuild) { $compilerOptions += '/define:STUDIO_VERIFY' }
 $sources = Get-ChildItem -LiteralPath $src -Filter '*.cs' | ForEach-Object FullName
 & (Join-Path $framework 'csc.exe') @compilerOptions @references @sources

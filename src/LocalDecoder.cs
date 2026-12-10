@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
-using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Web.Script.Serialization;
@@ -26,29 +26,41 @@ namespace SaveStudio
             catch (UnauthorizedAccessException) { return null; }
         }
 
-        public static Dictionary<string, object> Inspect(string source, bool slot)
+        public static string CurrentFingerprint(string source, bool slot)
         {
-            string fingerprint = (slot ? Engine.SlotFingerprint(source) : ReleaseEngine.Hash(source)).ToLowerInvariant();
+            return (slot ? Engine.SlotFingerprint(source) : ReleaseEngine.Hash(source)).ToLowerInvariant();
+        }
+
+        public static Dictionary<string, object> Inspect(string source, bool slot, string lang = "en", bool forceRefresh = false)
+        {
+            var watch = Stopwatch.StartNew();
+            string fingerprint = CurrentFingerprint(source, slot);
             string key = slot ? ReleaseEngine.Hash(SaveBridge.FormatFile) : "jsav";
             string folder = Path.Combine(Engine.Settings, "decoded-3.1");
-            // A slot can acquire a new version folder each time the game saves.
             string identity = Path.GetFullPath(slot ? Path.GetDirectoryName(source) : source).ToUpperInvariant();
             string name;
             using (var sha = SHA256.Create())
                 name = BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(identity))).Replace("-", "");
             string path = Path.Combine(folder, name + ".json");
             bool existed = File.Exists(path);
+            bool fingerprintChanged = false;
             var json = new JavaScriptSerializer { MaxJsonLength = 32 * 1024 * 1024 };
-            if (existed)
+
+            if (existed && !forceRefresh)
             {
                 try
                 {
                     var entry = json.Deserialize<Dictionary<string, object>>(File.ReadAllText(path));
-                    if (entry != null && SaveBridge.Text(entry, "fingerprint") == fingerprint &&
-                        SaveBridge.Text(entry, "format") == key && SaveBridge.Value(entry, "report") is Dictionary<string, object>)
+                    if (entry != null && SaveBridge.Value(entry, "report") is Dictionary<string, object>)
                     {
-                        entry["decodeStatus"] = "Already decoded";
-                        return entry;
+                        if (SaveBridge.Text(entry, "fingerprint") == fingerprint && SaveBridge.Text(entry, "format") == key)
+                        {
+                            watch.Stop();
+                            entry["decodeKind"] = "cached";
+                            entry["decodeStatus"] = "Cached decode reused (" + watch.ElapsedMilliseconds + " ms)";
+                            return entry;
+                        }
+                        fingerprintChanged = SaveBridge.Text(entry, "fingerprint") != fingerprint;
                     }
                 }
                 catch (IOException) { }
@@ -56,12 +68,32 @@ namespace SaveStudio
                 catch (InvalidOperationException) { }
                 catch (UnauthorizedAccessException) { }
             }
-            var result = SaveBridge.Call("inspect", "source", source, "larp", slot, "keys", SaveBridge.FormatFile);
+
+            var result = SaveBridge.Call("inspect", "source", source, "larp", slot, "keys", SaveBridge.FormatFile, "lang", lang);
             if (SaveBridge.Text(result, "fingerprint") != fingerprint)
-                throw new IOException("The game changed this save while it was opening. Rescan to load the latest version.");
+                throw new IOException("The game modified this save while it was opening. Rescan to load the latest revision.");
+
+            watch.Stop();
             result["format"] = key;
-            result["decodeStatus"] = existed ? "Updated save decoded" : "Decoded";
-            string stage = path + Guid.NewGuid().ToString("N");
+            result["decodedAtUtc"] = DateTime.UtcNow.ToString("o");
+            string elapsed = (watch.ElapsedMilliseconds / 1000.0).ToString("0.1") + " s";
+            if (forceRefresh)
+            {
+                result["decodeKind"] = "refreshed";
+                result["decodeStatus"] = "Re-decoded from disk (" + elapsed + ")";
+            }
+            else if (fingerprintChanged)
+            {
+                result["decodeKind"] = "changed";
+                result["decodeStatus"] = "Save changed on disk · Fresh decode (" + elapsed + ")";
+            }
+            else
+            {
+                result["decodeKind"] = "fresh";
+                result["decodeStatus"] = "Decoded (" + elapsed + ")";
+            }
+
+            string stage = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
             try
             {
                 Directory.CreateDirectory(folder);

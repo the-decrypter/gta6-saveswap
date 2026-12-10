@@ -109,7 +109,11 @@ namespace SaveStudio
             if (version != 0) return version > 0;
             int currentRc = current.Groups["rc"].Success ? Int32.Parse(current.Groups["rc"].Value) : Int32.MaxValue;
             int newRc = candidate.Groups["rc"].Success ? Int32.Parse(candidate.Groups["rc"].Value) : Int32.MaxValue;
-            return newRc > currentRc || (newRc == currentRc && BuildEdition(banner) != release.Edition);
+            if (newRc != currentRc) return newRc > currentRc;
+            string installedEdition = BuildEdition(banner);
+            if (String.IsNullOrEmpty(installedEdition) && (release.Edition == "NVIDIA" || release.Edition == "AMD"))
+                return false;
+            return installedEdition != release.Edition;
         }
 
         public static List<Release> Check(string edition, bool previews)
@@ -162,6 +166,12 @@ namespace SaveStudio
             var asset = release.assets.FirstOrDefault(a => Regex.IsMatch(a.name ?? "",
                 "^larp-" + Regex.Escape(release.tag_name) + "(?:-amd|-arc)?-" + Regex.Escape(suffix) + "$",
                 RegexOptions.IgnoreCase));
+            if (asset == null && edition == "AMD" && !release.prerelease)
+            {
+                asset = release.assets.FirstOrDefault(a => Regex.IsMatch(a.name ?? "",
+                    "^larp-" + Regex.Escape(release.tag_name) + "-windows-FULL\\.zip$",
+                    RegexOptions.IgnoreCase));
+            }
             if (asset == null || asset.size <= 0 || asset.size > ZipLimit) return null;
             Uri url;
             if (!Uri.TryCreate(asset.browser_download_url, UriKind.Absolute, out url) || url.Scheme != Uri.UriSchemeHttps ||

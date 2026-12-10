@@ -19,8 +19,8 @@ using WinForms = System.Windows.Forms;
 [assembly: AssemblyTitle("LARP Control")]
 [assembly: AssemblyProduct("LARP Control")]
 [assembly: AssemblyDescription("LarpCity updates, launch settings, GTA VI saves and diagnostics")]
-[assembly: AssemblyVersion("3.1.0.0")]
-[assembly: AssemblyFileVersion("3.1.0.0")]
+[assembly: AssemblyVersion("3.1.2.0")]
+[assembly: AssemblyFileVersion("3.1.2.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace SaveStudio
@@ -52,13 +52,37 @@ namespace SaveStudio
         {
             using (Stream markup = Assembly.GetExecutingAssembly().GetManifestResourceStream("Studio.xaml"))
                 window = (Window)XamlReader.Load(markup);
-            string prepared = Path.Combine(Engine.Downloads, "larp-v1.3.0-nvidia", "Larp");
-            if (Engine.IsLarp(prepared))
+            try
             {
-                installs.Add(prepared);
-                larp = prepared;
+                using (Stream logoStream = Assembly.GetExecutingAssembly().GetManifestResourceStream("logo.png"))
+                {
+                    if (logoStream != null)
+                    {
+                        var bmp = new BitmapImage();
+                        bmp.BeginInit();
+                        bmp.StreamSource = logoStream;
+                        bmp.CacheOption = BitmapCacheOption.OnLoad;
+                        bmp.EndInit();
+                        bmp.Freeze();
+                        window.Icon = bmp;
+                        var brandImg = Get<Image>("BrandLogo");
+                        if (brandImg != null) { brandImg.Source = bmp; brandImg.Visibility = Visibility.Visible; Get<FrameworkElement>("BrandGlyph").Visibility = Visibility.Collapsed; }
+                    }
+                }
             }
-            if (Engine.IsLarp(Engine.DefaultLarp)) installs.Add(Engine.DefaultLarp);
+            catch { }
+            if (Directory.Exists(Engine.Downloads))
+            {
+                foreach (string dir in Directory.GetDirectories(Engine.Downloads, "larp-*"))
+                {
+                    if (Engine.IsLarp(dir)) installs.Add(dir);
+                    foreach (string sub in Directory.GetDirectories(dir))
+                        if (Engine.IsLarp(sub)) installs.Add(sub);
+                }
+            }
+            if (Engine.IsLarp(Engine.DefaultLarp) && !installs.Contains(Engine.DefaultLarp, StringComparer.OrdinalIgnoreCase))
+                installs.Add(Engine.DefaultLarp);
+            if (installs.Count > 0) larp = installs[0];
             if (File.Exists(preferences))
             {
                 try
@@ -106,7 +130,18 @@ namespace SaveStudio
             Click("OpenProfile", () => OpenLocal(Engine.Profile(larp)));
             Click("OpenCache", () => OpenLocal(Path.Combine(larp, "cache")));
             Click("OpenControls", () => OpenLocal(Path.Combine(larp, "controls.ini")));
-            Click("OpenSettings", () => OpenLocal(Path.Combine(Engine.Profile(larp), "settings.ini")));
+            Click("OpenOptions", () => OpenLocal(Path.Combine(larp, "options.ini")));
+            Click("OpenSettings", () =>
+            {
+                string s = Path.Combine(Engine.Profile(larp), "settings.ini");
+                if (!File.Exists(s)) throw new IOException("settings.ini is created after saving graphics/audio options in-game. Use 'Edit options.ini' for LARP settings.");
+                OpenLocal(s);
+            });
+            Click("CopyNvProfile", () =>
+            {
+                Clipboard.SetText(".\\bin\\larp.exe nv-profile --mb 2048");
+                Status("Copied '.\\bin\\larp.exe nv-profile --mb 2048' to clipboard. Run in Administrator PowerShell inside your LARP folder.");
+            });
             Click("RefreshLog", LoadLog);
             Click("ZipLogs", BundleLogs);
             Get<ListBox>("ReleaseList").SelectionChanged += (_, __) => UpdateReleaseInfo();
@@ -186,7 +221,7 @@ namespace SaveStudio
             string heading, subtitle;
             switch (name)
             {
-                case "Store": heading = "Mod Store"; subtitle = "50 story-mode unlocks. Select a save in the editor to review an unlock."; break;
+                case "Store": heading = "Mod Store"; subtitle = "16 GitHub mod menus & gameplay mods with one-click install, plus 50 story-save unlocks."; break;
                 case "Update": heading = "Launcher updates"; subtitle = ""; break;
                 case "Home": heading = "Control panel"; subtitle = ""; break;
                 case "Editor": heading = "Save Editor"; subtitle = "Edit local story progress, preview the changes, then save."; break;
@@ -197,11 +232,19 @@ namespace SaveStudio
                 default: heading = "Ready to play"; subtitle = "Choose a console profile and adjust your launch settings."; break;
             }
             Get<FrameworkElement>("SectionTitle").Visibility = page == "Home" ? Visibility.Collapsed : Visibility.Visible;
+            bool isSubPage = new[] { "Release", "Tools", "Update", "About" }.Contains(name);
+            Get<Button>("BackSettings").Visibility = isSubPage ? Visibility.Visible : Visibility.Collapsed;
+            string activeRail = name == "Launch" ? "Play" : (new[] { "Editor", "Backup", "Store", "Home" }.Contains(name) ? name : "Home");
             foreach (string item in new[] { "Editor", "Backup", "Store", "Home" })
-                Get<Button>(item + "Rail").Background = MakeBrush(item == (new[] { "Editor", "Backup", "Store", "Launch" }.Contains(name) ? name : "Home") ? "#D5E5F6" : "#EBEFF4");
+            {
+                bool selected = item == activeRail;
+                var btn = Get<Button>(item + "Rail");
+                btn.Background = MakeBrush(selected ? "#D8E6F6" : "Transparent");
+                btn.BorderBrush = MakeBrush(selected ? "#9BBCE0" : "Transparent");
+            }
             Get<TextBlock>("Heading").Text = heading;
             Get<TextBlock>("Subheading").Text = subtitle;
-            if (name == "Store") UpdateCatalogSelection();
+            if (name == "Store") { RefreshModCatalog(null); UpdateCatalogSelection(); }
             if (name == "Backup") LoadBackups();
             if (name == "Launch") UpdateSetup();
             if (name == "Release") LoadInstallations();

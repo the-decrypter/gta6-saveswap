@@ -1,4 +1,4 @@
-#define AppVersion "3.1.0"
+#define AppVersion "3.1.2"
 [Setup]
 AppId=LarpControl.Windows
 AppName=LARP Control

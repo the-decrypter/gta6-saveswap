@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -134,6 +134,7 @@ namespace SaveStudio
         private void BindEditor()
         {
             Click("RefreshSlots", ReloadEditor);
+            Click("ForceRedecode", () => { if (!String.IsNullOrWhiteSpace(editorSource)) OpenEditorSource(editingSlot, editorSource, true); });
             Click("OpenJsav", OpenJsav);
             Click("SetupKeys", SetupKeys);
             Click("PreviewEdits", () => ReviewEdits(false));
@@ -159,7 +160,8 @@ namespace SaveStudio
             Get<TextBlock>("EditorTitle").Text = "Select a story slot";
             Get<TextBlock>("EditorSummary").Text = "Choose an installed slot or open a decrypted save.";
             Get<TextBlock>("EditorHint").Text = "";
-            Get<Button>("PreviewEdits").IsEnabled = Get<Button>("ApplyEdits").IsEnabled = false;
+            Get<Button>("PreviewEdits").IsEnabled = Get<Button>("ApplyEdits").IsEnabled = Get<Button>("ForceRedecode").IsEnabled = false;
+            Get<Border>("DecodeBadge").Visibility = Visibility.Collapsed;
             Get<Button>("SetupKeys").Content = File.Exists(SaveBridge.FormatFile) ? "Xbox format ready" : "Set up Xbox format";
         }
 
@@ -238,7 +240,13 @@ namespace SaveStudio
             catch (Exception error) { Status(error.Message); }
         }
 
-        private async void OpenEditorSource(Slot slot, string source)
+        private string SelectedEditorLang()
+        {
+            var item = Get<ComboBox>("EditorLang").SelectedItem as ComboBoxItem;
+            return item != null && item.Tag != null ? (string)item.Tag : "en";
+        }
+
+        private async void OpenEditorSource(Slot slot, string source, bool forceRefresh = false)
         {
             try
             {
@@ -252,7 +260,7 @@ namespace SaveStudio
                 Dictionary<string, object> opened = null;
                 await Run("Reading the story save…", () =>
                 {
-                    opened = LocalDecoder.Inspect(source, slot != null);
+                    opened = LocalDecoder.Inspect(source, slot != null, SelectedEditorLang(), forceRefresh);
                     return SaveBridge.Text(opened, "decodeStatus");
                 });
                 if (opened == null) return;
@@ -260,10 +268,16 @@ namespace SaveStudio
                 editorSource = source;
                 fingerprint = SaveBridge.Text(opened, "fingerprint");
                 BuildFields(SaveBridge.Map(SaveBridge.Value(opened, "report")));
-                Get<TextBlock>("EditorSummary").Text += "  ·  " + SaveBridge.Text(opened, "decodeStatus");
+                string kind = SaveBridge.Text(opened, "decodeKind");
+                var badge = Get<Border>("DecodeBadge");
+                var badgeText = Get<TextBlock>("DecodeBadgeText");
+                badgeText.Text = SaveBridge.Text(opened, "decodeStatus");
+                badge.Background = MakeBrush(kind == "cached" ? "#E6F4EA" : kind == "changed" ? "#FEF7E0" : "#E8F0FE");
+                badgeText.Foreground = MakeBrush(kind == "cached" ? "#137333" : kind == "changed" ? "#B06000" : "#165CA7");
+                badge.Visibility = Visibility.Visible;
                 Get<Button>("ApplyEdits").Content = slot == null ? "Export edited copy" : "Save to slot";
                 Get<TextBlock>("EditorHint").Text = slot == null ? "Edits export to a new file." : "A profile backup is created before saving.";
-                Get<Button>("PreviewEdits").IsEnabled = Get<Button>("ApplyEdits").IsEnabled = true;
+                Get<Button>("PreviewEdits").IsEnabled = Get<Button>("ApplyEdits").IsEnabled = Get<Button>("ForceRedecode").IsEnabled = true;
             }
             catch (Exception error) { Status(error.Message); }
         }
@@ -284,18 +298,28 @@ namespace SaveStudio
             extraChoices.Clear();
             profileFields.Clear();
             statDraft.Clear();
-            var tabs = new ComboBox { Margin = new Thickness(0,0,0,12), MinHeight = 32 };
-            panel.Children.Add(tabs);
+            var tabBar = new WrapPanel { Margin = new Thickness(0, 0, 0, 12) };
+            panel.Children.Add(tabBar);
             var pages = new List<StackPanel>();
+            var tabButtons = new List<Button>();
+            Action<int> selectTab = idx =>
+            {
+                for (int i = 0; i < pages.Count; i++)
+                {
+                    pages[i].Visibility = i == idx ? Visibility.Visible : Visibility.Collapsed;
+                    tabButtons[i].Style = (Style)window.Resources[i == idx ? "Primary" : "Button"];
+                }
+            };
             Action<string> category = title =>
             {
+                int index = pages.Count;
                 panel = new StackPanel { Visibility = Visibility.Collapsed };
                 pages.Add(panel);
                 Get<StackPanel>("EditFields").Children.Add(panel);
-                tabs.Items.Add(title);
-            };
-            tabs.SelectionChanged += (_, __) => {
-                for (int i = 0; i < pages.Count; i++) pages[i].Visibility = i == tabs.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;
+                var btn = new Button { Content = title, MinHeight = 30, Padding = new Thickness(11, 4, 11, 4), Margin = new Thickness(0, 0, 6, 6) };
+                btn.Click += (_, __) => selectTab(index);
+                tabButtons.Add(btn);
+                tabBar.Children.Add(btn);
             };
             category("Overview");
             AddOverview(panel, report);
@@ -377,7 +401,7 @@ namespace SaveStudio
             }
             category("Raw stats");
             AddStats(panel, report);
-            tabs.SelectedIndex = 0;
+            selectTab(0);
         }
 
         private static void Section(StackPanel panel, string name)
@@ -436,7 +460,12 @@ namespace SaveStudio
             if (characters.Count > 0) plan["character"] = characters;
             var profiles = new Dictionary<string, object>();
             foreach (var field in profileFields.Where(f => f.Value.Text.Trim().Length != 0))
-                profiles[field.Key] = Decimal.Parse(field.Value.Text, CultureInfo.InvariantCulture);
+            {
+                decimal parsed;
+                if (!Decimal.TryParse(field.Value.Text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out parsed) || parsed < -100m || parsed > 4m)
+                    throw new IOException("Enter criminal profile values between -100 and 4.");
+                profiles[field.Key] = parsed;
+            }
             if (profiles.Count != 0) { characters["profiles"] = profiles; plan["character"] = characters; }
             if (money.Count != 0 && stacks.IsChecked == true) plan["moneyStacks"] = true;
             var chosen = extraChoices.Where(c => c.Item3.IsChecked == true).ToList();
@@ -479,7 +508,7 @@ namespace SaveStudio
                 await Run("Checking your edits…", () =>
                 {
                     review = SaveBridge.Call("preview", "source", source, "larp", slot != null, "keys", SaveBridge.FormatFile,
-                        "fingerprint", hash, "plan", plan);
+                        "fingerprint", hash, "plan", plan, "lang", SelectedEditorLang());
                     return "Edit preview is ready.";
                 });
                 if (review == null) return;
@@ -508,7 +537,7 @@ namespace SaveStudio
                     {
                         Directory.CreateDirectory(Engine.Settings);
                         SaveBridge.Call("write", "source", source, "larp", slot != null, "keys", SaveBridge.FormatFile,
-                            "fingerprint", hash, "plan", plan, "output", destination);
+                            "fingerprint", hash, "plan", plan, "output", destination, "lang", SelectedEditorLang());
                         if (slot != null) Engine.InstallEdit(larp, slot, destination, hash);
                         done = true;
                         return slot == null ? "Edited copy saved to " + destination : "Edited slot saved. The previous profile is in Backups.";
