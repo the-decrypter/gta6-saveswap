@@ -29,8 +29,8 @@ namespace SaveStudio
         private ushort previousButtons;
         private int previousDirection;
         private DateTime repeatAfter;
-        private static readonly string[] ControllerPages = { "Home", "Launch", "Editor", "Store", "Backup" };
-        private static readonly string[] ControllerFocus = { "FindTool", "LaunchS", "Slots", "StoreSearch", "Backups" };
+        private static readonly string[] ControllerPages = { "Home", "Launch", "Editor", "Store", "Backup", "Vodka", "Dashboard", "Watch" };
+        private static readonly string[] ControllerFocus = { "FindTool", "LaunchS", "Slots", "StoreSearch", "Backups", "VodkaLatest", "DashboardLarp", "WatchRefresh" };
 
         private void BindController()
         {

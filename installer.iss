@@ -1,11 +1,11 @@
-#define AppVersion "3.1.3"
+#define AppVersion "3.3.0"
 [Setup]
 AppId=LarpControl.Windows
-AppName=LARP Control
+AppName=Runtime Control
 AppVersion={#AppVersion}
-AppVerName=LARP Control {#AppVersion} Pro
+AppVerName=Runtime Control {#AppVersion} Pro
 AppPublisher=the-decrypter
-AppPublisherURL=https://github.com/the-decrypter/larp-control
+AppPublisherURL=https://github.com/the-decrypter/runtime-control
 DefaultDirName={localappdata}\Programs\LARP Control
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -25,10 +25,10 @@ Name: desktopicon; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
 Source: "{#BuildRoot}\LARP Control\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 [Icons]
-Name: "{autoprograms}\LARP Control"; Filename: "{app}\LARP Control.exe"
-Name: "{autodesktop}\LARP Control"; Filename: "{app}\LARP Control.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Runtime Control"; Filename: "{app}\LARP Control.exe"
+Name: "{autodesktop}\Runtime Control"; Filename: "{app}\LARP Control.exe"; Tasks: desktopicon
 [Run]
-Filename: "{app}\LARP Control.exe"; Description: "Open LARP Control"; Parameters: "{code:LarpSetupArgument}"; Flags: nowait postinstall skipifsilent; Check: not DownloadLarp
+Filename: "{app}\LARP Control.exe"; Description: "Open Runtime Control"; Parameters: "{code:LarpSetupArgument}"; Flags: nowait postinstall skipifsilent; Check: not DownloadLarp
 Filename: "{app}\LARP Control.exe"; Parameters: "--install-larp"; Flags: nowait skipifsilent; Check: DownloadLarp
 
 

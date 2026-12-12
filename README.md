@@ -1,4 +1,4 @@
-# LARP Control
+# Runtime Control
 
 A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fields present in an installed slot and review the changes before applying them. Editing a LARP slot automatically backs up the profile. Decrypted JSAV files export as separate copies.
 
@@ -12,6 +12,12 @@ A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fie
 **Play & settings** retains the bundled Series S/X launchers. **LARP updates** installs checksum-verified releases next to the existing build and copies the profile, settings, and cache. **Diagnostics** gives access to the latest log, configuration files, and local log bundles.
 
 Xbox and other XInput controllers can navigate the launcher. Use the D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages, and Menu to open Play. Use the keyboard for typing and Windows file pickers. The **8 GB GPU preset** fills in 30 FPS and a 2500 MB stream budget, which you can review and apply in Play.
+
+## Vodka
+
+The **Vodka** page downloads and verifies stable Windows packages directly from [skuza-oss/vodka](https://github.com/skuza-oss/vodka) and runs the upstream command-line runtime. Game files are supplied separately. The game folder, selected version, and launch options are stored locally. Data, cache, and mods use separate Vodka folders that carry forward between versions. A manual selection of an older installed version pauses automatic switching.
+
+Enable automatic updates to check on startup and hourly while the launcher is running. The launcher retains earlier runtime folders. Use the current upstream release notes for graphics, optional runtime libraries, and hardware requirements. If needed, optional runtime libraries can be placed under Vodka's shared dlss, fsr, or xess folders. In-game settings are available under F10. The Save Editor and Mod Store pages continue to target LarpCity installations.
 
 ## Build from source
 
@@ -27,3 +33,4 @@ The build pins the Save Lab and Save Garage commits and packages a Python runtim
 
 The original SaveSwap binary remains available through the repository history.
 
+The [Runtime Control Mod Menu](https://github.com/the-decrypter/runtime-control-mod-menu) is available separately.

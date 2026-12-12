@@ -13,6 +13,12 @@ A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fie
 
 Xbox and other XInput controllers can navigate the launcher. Use the D-pad or left stick to move, A to select, B to go back, LB/RB to switch pages, and Menu to open Play. Use the keyboard for typing and Windows file pickers. The **8 GB GPU preset** fills in 30 FPS and a 2500 MB stream budget, which you can review and apply in Play.
 
+## Vodka
+
+The **Vodka** page downloads and verifies stable Windows packages directly from [skuza-oss/vodka](https://github.com/skuza-oss/vodka) and runs the upstream command-line runtime. Game files are supplied separately. The game folder, selected version, and launch options are stored locally. Data, cache, and mods use separate Vodka folders that carry forward between versions. A manual selection of an older installed version pauses automatic switching.
+
+Enable automatic updates to check on startup and hourly while the launcher is running. The launcher retains earlier runtime folders. Use the current upstream release notes for graphics, optional runtime libraries, and hardware requirements. If needed, optional runtime libraries can be placed under Vodka's shared dlss, fsr, or xess folders. In-game settings are available under F10. The Save Editor and Mod Store pages continue to target LarpCity installations.
+
 ## Build from source
 
 On Windows x64 with Git, Python 3.13, Inno Setup 6 and .NET Framework 4.8 installed, run `powershell -NoProfile -File .\build.ps1 -InstallerCompiler <path-to-ISCC.exe>`.

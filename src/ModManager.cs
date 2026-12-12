@@ -789,7 +789,7 @@ namespace SaveStudio
                 throw new IOException("Blocked non-HTTPS download URL.");
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             var req = (HttpWebRequest)WebRequest.Create(parsed);
-            req.UserAgent = "LARP-Control/3.1.3";
+            req.UserAgent = "LARP-Control/3.2.0";
             req.Timeout = 20000;
             req.ReadWriteTimeout = 30000;
             req.MaximumAutomaticRedirections = 5;

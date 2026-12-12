@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -76,8 +76,8 @@ namespace SaveStudio
             var auto = Get<CheckBox>("AutoUpdate");
             string manual = Path.Combine(Engine.Settings, "manual-updates");
             auto.IsChecked = !File.Exists(manual);
-            win_sparkle_set_app_details("the-decrypter", "LARP Control", "3.1.3");
-            win_sparkle_set_appcast_url("https://raw.githubusercontent.com/the-decrypter/larp-control/main/appcast.xml");
+            win_sparkle_set_app_details("the-decrypter", "Runtime Control", "3.3.0");
+            win_sparkle_set_appcast_url("https://raw.githubusercontent.com/the-decrypter/runtime-control/main/appcast.xml");
             if (win_sparkle_set_eddsa_public_key("E4M1EhrtynQu9z59KDvzun7d1sGZ9oNLstuRbuop7vU=") != 1)
                 throw new InvalidOperationException("Invalid update verification key.");
             win_sparkle_set_automatic_check_for_updates(auto.IsChecked == true ? 1 : 0);

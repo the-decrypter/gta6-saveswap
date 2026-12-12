@@ -102,7 +102,7 @@ namespace SaveStudio
 
         public static void EnsureClosed()
         {
-            foreach (string name in new[] { "larp", "game_scarlett_master", "darner", "victory", "foxhound" })
+            foreach (string name in new[] { "larp", "vodka", "game_scarlett_master", "darner", "victory", "foxhound" })
             {
                 var running = Process.GetProcessesByName(name);
                 foreach (var p in running) p.Dispose();

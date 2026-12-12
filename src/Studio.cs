@@ -16,11 +16,11 @@ using System.Windows.Media.Imaging;
 using System.Windows.Markup;
 using WinForms = System.Windows.Forms;
 
-[assembly: AssemblyTitle("LARP Control")]
-[assembly: AssemblyProduct("LARP Control")]
+[assembly: AssemblyTitle("Runtime Control")]
+[assembly: AssemblyProduct("Runtime Control")]
 [assembly: AssemblyDescription("LarpCity updates, launch settings, GTA VI saves and diagnostics")]
-[assembly: AssemblyVersion("3.1.3.0")]
-[assembly: AssemblyFileVersion("3.1.3.0")]
+[assembly: AssemblyVersion("3.3.0.0")]
+[assembly: AssemblyFileVersion("3.3.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace SaveStudio
@@ -155,8 +155,9 @@ namespace SaveStudio
                 Get<Button>("Restore").IsEnabled = Get<ListBox>("Backups").SelectedItem != null;
             BindSetupTools();
             BindController();
+            BindVodka();
             UpdateSetup();
-            ShowPage("Home");
+            BindRuntimeDashboard();
             window.Closing += (_, e) => { if (busy) e.Cancel = true; };
         }
 
@@ -220,13 +221,16 @@ namespace SaveStudio
         private void ShowPage(string name)
         {
             page = name;
-            foreach (string tab in new[] { "Home", "Launch", "Release", "Editor", "Backup", "Tools", "About", "Store", "Update" })
+            foreach (string tab in new[] { "Home", "Launch", "Release", "Editor", "Backup", "Tools", "About", "Store", "Update", "Vodka", "Dashboard", "Watch" })
             {
                 Get<FrameworkElement>(tab + "Panel").Visibility = tab == page ? Visibility.Visible : Visibility.Collapsed;
             }
             string heading, subtitle;
             switch (name)
             {
+                case "Dashboard": heading = "Runtimes"; subtitle = "Choose how to run your game."; break;
+                case "Watch": heading = "Port Watch"; subtitle = "Community reports from PortWatch VI"; break;
+                case "Vodka": heading = "Vodka"; subtitle = "Windows runtime by skuza-oss"; break;
                 case "Store": heading = "Mod Store"; subtitle = "16 GitHub mod menus & gameplay mods with one-click install, plus 50 story-save unlocks."; break;
                 case "Update": heading = "Launcher updates"; subtitle = ""; break;
                 case "Home": heading = "Control panel"; subtitle = ""; break;
@@ -240,8 +244,8 @@ namespace SaveStudio
             Get<FrameworkElement>("SectionTitle").Visibility = page == "Home" ? Visibility.Collapsed : Visibility.Visible;
             bool isSubPage = new[] { "Release", "Tools", "Update", "About" }.Contains(name);
             Get<Button>("BackSettings").Visibility = isSubPage ? Visibility.Visible : Visibility.Collapsed;
-            string activeRail = name == "Launch" ? "Play" : (new[] { "Editor", "Backup", "Store", "Home" }.Contains(name) ? name : "Home");
-            foreach (string item in new[] { "Editor", "Backup", "Store", "Home" })
+            string activeRail = name == "Launch" ? "Play" : (new[] { "Editor", "Backup", "Store", "Home", "Vodka", "Dashboard", "Watch" }.Contains(name) ? name : "Home");
+            foreach (string item in new[] { "Editor", "Backup", "Store", "Home", "Vodka", "Dashboard", "Watch" })
             {
                 bool selected = item == activeRail;
                 var btn = Get<Button>(item + "Rail");
@@ -251,6 +255,7 @@ namespace SaveStudio
             Get<TextBlock>("Heading").Text = heading;
             Get<TextBlock>("Subheading").Text = subtitle;
             if (name == "Store") { RefreshModCatalog(null); UpdateCatalogSelection(); }
+            if (name == "Vodka") RefreshVodka();
             if (name == "Backup") LoadBackups();
             if (name == "Launch") UpdateSetup();
             if (name == "Release") LoadInstallations();
