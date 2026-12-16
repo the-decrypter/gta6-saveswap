@@ -1,0 +1,42 @@
+* { box-sizing: border-box }
+:root { color-scheme: dark; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; color: #eaf1f5; background: #10151c; --muted: #aab8c6; --line: #303e4b; --accent: #85eed2 }
+body { margin: 0; display: grid; grid-template-columns: 205px minmax(0,1fr); min-height: 100vh }
+[hidden] { display: none !important }
+aside { position: sticky; top: 0; height: 100vh; background: #151d26; border-right: 1px solid var(--line); padding: 28px 16px; display: flex; flex-direction: column; gap: 34px }
+.brand { display: flex; align-items: center; gap: 12px; padding-inline: 6px }
+.brand strong { font-size: 19px; letter-spacing: -.03em }
+.brand small { color: var(--muted); display: block }
+.mark { background: var(--accent); color: #062e27; width: 37px; height: 37px; display: grid; place-items: center; border-radius: 10px; font-weight: 900; font-size: 23px }
+nav { display: grid; gap: 6px }
+nav button { text-align: left; background: transparent; border-color: transparent }
+nav [aria-current] { color: var(--accent); background: #233b3a; border-color: #365653 }
+#version { margin-top: auto; color: var(--muted); font-size: 12px; padding-inline: 8px }
+main { width: 100%; max-width: 1200px; padding: 38px clamp(24px,4vw,60px) 72px }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-bottom: 24px }
+h1 { margin: 0; font-size: clamp(30px,4vw,42px); letter-spacing: -.045em; line-height: 1.1 }
+h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.02em }
+h3 { margin: 0 0 8px; font-size: 16px }
+p { margin: 7px 0 10px; color: var(--muted) }
+.card { background: #19232d; border: 1px solid var(--line); padding: 18px 20px; border-radius: 12px; margin-block: 12px }
+.card small, output { color: var(--muted); overflow-wrap: anywhere }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 14px }
+.row > div:first-child { min-width: 0; overflow-wrap: anywhere }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+button, input, select { font: inherit }
+button { cursor: pointer; background: #24313d; color: inherit; border: 1px solid #415261; border-radius: 7px; padding: 8px 12px }
+button:hover { background: #34495a }
+button:disabled { opacity: .55; cursor: wait }
+button.primary { background: var(--accent); border-color: var(--accent); color: #082f27; font-weight: 700 }
+button.primary:hover { background: #b5ffe9 }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+input:not([type=checkbox]), select { width: 100%; color: inherit; background: #111a22; border: 1px solid #4a5866; border-radius: 6px; padding: 7px 10px }
+.fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+label, .field { display: grid; gap: 5px; margin-block: 10px }
+.check { display: flex; align-items: baseline; gap: 8px }
+.check input { accent-color: var(--accent) }
+details { padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 10px }
+summary { cursor: pointer; font-weight: 650 }
+#notice { background: #1c3837; color: #c1fce9; padding: 10px 14px; border-radius: 8px; overflow-wrap: anywhere }
+#notice.error { background: #452a36; color: #ffd5df }
+@media (max-width: 900px) { body { grid-template-columns: 163px minmax(0,1fr) } .row, header { flex-wrap: wrap } }
+

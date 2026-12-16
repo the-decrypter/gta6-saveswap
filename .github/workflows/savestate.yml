@@ -1,0 +1,102 @@
+name: Savestate desktop
+
+on:
+  pull_request:
+    paths: ['savestate/**', 'src/editor_bridge.py', 'src/local_codec.py', '.github/workflows/savestate.yml']
+  push:
+    tags: ['v4.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            target: windows-x64
+          - runner: macos-15
+            target: macos-arm64
+          - runner: ubuntu-24.04
+            target: linux-x64
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        working-directory: savestate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: savestate/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: npm ci
+      - run: npm test
+      - run: python -m pip install pyinstaller==6.21.0 cryptography==46.0.7
+      - run: python scripts/build_engine.py
+      - run: node scripts/check_engine.cjs
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfuse2t64
+      - name: Build desktop packages
+        env:
+          CSC_LINK: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SAVESTATE_MAC_CERT || '' }}
+          CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SAVESTATE_MAC_PASSWORD || '' }}
+          WIN_CSC_LINK: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SAVESTATE_WIN_CERT || '' }}
+          WIN_CSC_KEY_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SAVESTATE_WIN_PASSWORD || '' }}
+          APPLE_ID: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SAVESTATE_APPLE_ID || '' }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SAVESTATE_APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ startsWith(github.ref, 'refs/tags/') && secrets.SAVESTATE_APPLE_TEAM || '' }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ startsWith(github.ref, 'refs/tags/') && 'true' || 'false' }}
+        shell: bash
+        run: |
+          args=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            node -e 'if ("v" + require("./package.json").version !== process.env.GITHUB_REF_NAME) process.exit(1)'
+            case "$RUNNER_OS" in
+              Windows) : "${WIN_CSC_LINK:?Configure Savestate Windows signing}"; args+=(-c.forceCodeSigning=true) ;;
+              macOS) : "${CSC_LINK:?Configure Savestate macOS signing}" "${APPLE_ID:?Configure notarization}" "${APPLE_APP_SPECIFIC_PASSWORD:?Configure notarization}" "${APPLE_TEAM_ID:?Configure notarization}"; args+=(-c.forceCodeSigning=true) ;;
+            esac
+          fi
+          npm run package -- "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: savestate-${{ matrix.target }}
+          if-no-files-found: error
+          path: |
+            savestate/release/*.exe
+            savestate/release/*.dmg
+            savestate/release/*.zip
+            savestate/release/*.AppImage
+            savestate/release/*.blockmap
+            savestate/release/latest*.yml
+            savestate/release/beta*.yml
+
+  draft-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: savestate-*
+          path: packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          assets=(packages/savestate-*/*)
+          (( ${#assets[@]} > 0 ))
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" "${flags[@]}" --draft --verify-tag \
+            --title "Runtime Control Savestate $GITHUB_REF_NAME" --notes-file savestate/RELEASE-NOTES.md

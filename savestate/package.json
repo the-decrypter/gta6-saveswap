@@ -1,0 +1,41 @@
+{
+  "name": "runtime-control-savestate",
+  "version": "4.0.0-beta.1",
+  "description": "Local save history and editing for Runtime Control",
+  "author": "the-decrypter",
+  "license": "GPL-3.0-only",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "package": "electron-builder --publish never"
+  },
+  "dependencies": { "electron-updater": "6.8.11" },
+  "devDependencies": { "electron": "45.8.0", "electron-builder": "26.18.0" },
+  "build": {
+    "appId": "com.the-decrypter.runtime-control-savestate",
+    "productName": "Runtime Control Savestate",
+    "directories": { "output": "release" },
+    "files": ["*.cjs", "!*.test.cjs", "ui/**", "package.json"],
+    "extraResources": [
+      { "from": "build/engine", "to": "engine" },
+      { "from": "../LICENSE", "to": "LICENSE" }
+    ],
+    "publish": {
+      "provider": "github",
+      "owner": "the-decrypter",
+      "repo": "gta6-saveswap",
+      "releaseType": "draft"
+    },
+    "artifactName": "Runtime-Control-Savestate-${version}-${os}-${arch}.${ext}",
+    "win": { "target": "nsis" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    },
+    "mac": { "target": ["dmg", "zip"], "category": "public.app-category.utilities", "hardenedRuntime": true },
+    "linux": { "target": "AppImage", "category": "Utility" }
+  }
+}

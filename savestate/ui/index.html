@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runtime Control Savestate</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<aside>
+  <div class="brand"><span class="mark" aria-hidden="true">S</span><div><strong>Savestate</strong><small>Runtime Control</small></div></div>
+  <nav aria-label="App pages">
+    <button data-page="profiles" aria-current="page">Profiles</button>
+    <button data-page="library">Save library</button>
+    <button data-page="editor">Save editor</button>
+    <button data-page="settings">Settings</button>
+  </nav>
+  <span id="version"></span>
+</aside>
+<main>
+  <p id="notice" role="status" hidden></p>
+  <section id="profiles" aria-labelledby="profiles-title">
+    <header><div><h1 id="profiles-title">Profiles</h1><p>Back up the story saves your game writes to disk while Savestate is open.</p></div><button id="addProfile" class="primary">New profile</button></header>
+    <div id="profileList"></div>
+    <form id="profileForm" class="card" hidden>
+      <h2 id="profileHeading">New profile</h2>
+      <div class="fields"><label>Name <input name="name" maxlength="80" required></label>
+      <label>Runtime <input name="runtime" maxlength="50" placeholder="LarpCity, Vodka, VIctory, Whiplash…"></label></div>
+      <div class="field"><span>Save location</span><output id="sourcePath">Choose a file or dedicated saves folder</output>
+      <div class="actions"><button type="button" id="pickFile">Choose save file</button><button type="button" id="pickFolder">Choose saves folder</button></div></div>
+      <label class="check"><input type="checkbox" name="enabled"> Take scheduled snapshots</label>
+      <div class="fields"><label>Interval (minutes) <input type="number" name="minutes" min="1" max="1440" value="10" required></label>
+      <label>Scheduled snapshots to keep <input type="number" name="retain" min="1" max="200" value="20" required></label></div>
+      <div class="fields"><label>Export workflow <select name="target"><option value="local">Local, USB, or synced folder</option><option value="xbox">Xbox handoff</option><option value="ps5">PS5 handoff</option></select></label>
+      <div class="field"><span>Export folder (optional)</span><output id="outboxPath">Library only</output>
+      <div class="actions"><button type="button" id="pickOutbox">Choose folder</button><button type="button" id="clearOutbox">Clear</button></div></div></div>
+      <p id="handoff" hidden>Use this folder to stage files for an existing transfer workflow. Savestate does not connect to consoles or write console cloud saves.</p>
+      <div class="field"><span>Game launcher (optional)</span><output id="launcherPath">No launcher selected</output>
+      <div class="actions"><button type="button" id="pickLauncher">Choose launcher</button><button type="button" id="clearLauncher">Clear</button></div></div>
+      <div class="actions"><button class="primary">Save profile</button><button type="button" id="cancelProfile">Cancel</button></div>
+    </form>
+  </section>
+  <section id="library" aria-labelledby="library-title" hidden>
+    <header><div><h1 id="library-title">Save library</h1><p>Import a local save or console export. Export a verified copy to a folder you choose.</p></div>
+    <div class="actions"><button id="importFile" class="primary">Import file</button><button id="importFolder">Import folder</button></div></header>
+    <label class="field">Search snapshots <input id="search" type="search" placeholder="Filter by name or type"></label>
+    <div id="snapshots"></div>
+  </section>
+  <section id="editor" aria-labelledby="editor-title" hidden>
+    <header><div><h1 id="editor-title">Save editor</h1><p>Open a story save and preview edits before exporting a new copy.</p></div></header>
+    <div class="card">
+      <div class="actions"><button id="openSave" class="primary">Open save or archive</button><button id="openLarp">Open LarpCity slot</button><button id="openKeys">Choose format file</button></div>
+      <p id="editorSource">Decrypted JSAV, compatible Xbox/PS5 exports, and LarpCity slot folders.</p>
+      <p id="formatFile" hidden></p>
+      <label id="slotLabel" hidden>Archive slot <select id="slot"></select></label>
+      <button id="loadFields" hidden>Load editable fields</button>
+    </div>
+    <form id="editFields" class="card" hidden><div id="editOptions"></div><button class="primary">Preview edits</button></form>
+    <div id="editPreview" class="card" hidden><h2>Review changes</h2><ul id="changeList"></ul><button id="writeSave" class="primary">Export edited copy</button></div>
+  </section>
+  <section id="settings" aria-labelledby="settings-title" hidden>
+    <header><div><h1 id="settings-title">Settings</h1><p>Manage updates and find your local data.</p></div></header>
+    <form id="settingsForm" class="card">
+      <h2>App updates</h2>
+      <label class="check"><input type="checkbox" name="autoUpdate"> Download updates automatically and install when the app closes</label>
+      <label class="check"><input type="checkbox" name="openNotes"> Open the GitHub release notes after an upgrade</label>
+      <button class="primary">Save settings</button>
+    </form>
+    <div class="card"><h2>GitHub Releases</h2><p id="updateStatus"></p><div class="actions">
+      <button id="checkUpdate">Check for updates</button><button id="downloadUpdate" hidden>Download update</button>
+      <button id="installUpdate" hidden>Restart and install</button><button id="releaseNotes">View releases</button></div></div>
+    <div class="card"><h2>Local data</h2><p>Profiles and snapshots are stored separately from the app.</p><button id="dataFolder">Open data folder</button></div>
+  </section>
+</main>
+<script src="renderer.js"></script>
+</body>
+</html>

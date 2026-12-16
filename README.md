@@ -1,5 +1,7 @@
 # Runtime Control
 
+The next desktop edition is [Runtime Control Savestate](savestate/README.md).
+
 A Windows launcher and local GTA VI story save editor for LarpCity. Edit the fields present in an installed slot and review the changes before applying them. Editing a LARP slot automatically backs up the profile. Decrypted JSAV files export as separate copies.
 
 ## Use

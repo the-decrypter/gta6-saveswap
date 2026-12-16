@@ -1,0 +1,50 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { Store } = require('./store.cjs');
+
+test('scheduled snapshots deduplicate, retain manual saves, and survive a restart', async t => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'savestate-test-'));
+  t.after(() => fs.rm(temp, { recursive: true, force: true }));
+  const source = path.join(temp, 'my-slot');
+  const data = path.join(temp, 'data');
+  const outbox = path.join(temp, 'exports');
+  await fs.mkdir(outbox);
+  await fs.writeFile(source, 'first');
+  const profile = { id: 'fixture', name: 'Story', source, retain: 1 };
+  const store = new Store(data);
+  await store.load();
+  await store.save({ profiles: [profile] });
+  const manual = await store.snapshot(profile, 'manual');
+  assert.equal((await store.snapshot(profile, 'scheduled')).unchanged, true);
+  await fs.writeFile(source, 'second');
+  const old = await store.snapshot(profile, 'scheduled');
+  await fs.writeFile(source, 'third');
+  const newest = await store.snapshot(profile, 'scheduled');
+  await store.prune(profile);
+  assert.notEqual(newest.entry.id, old.entry.id);
+  const reopened = new Store(data);
+  assert.deepEqual((await reopened.load()).profiles, [profile]);
+  assert.deepEqual(new Set((await reopened.entries()).map(e => e.id)), new Set([manual.entry.id, newest.entry.id]));
+  const exportPath = await reopened.export(manual.entry.id, outbox);
+  assert.equal(await fs.readFile(path.join(exportPath, 'my-slot'), 'utf8'), 'first');
+  assert.equal(await reopened.export(manual.entry.id, outbox), exportPath);
+  await fs.writeFile(path.join(exportPath, 'my-slot'), 'user edit');
+  await assert.rejects(reopened.export(manual.entry.id, outbox), /already exists/);
+  assert.equal(await fs.readFile(source, 'utf8'), 'third');
+});
+
+test('export checks snapshot integrity and rejects the library as a save source', async t => {
+  const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'savestate-test-'));
+  t.after(() => fs.rm(temp, { recursive: true, force: true }));
+  const store = new Store(path.join(temp, 'data'));
+  await store.load();
+  await assert.rejects(store.snapshot({ source: temp }, 'imported'), /outside/);
+  const source = path.join(temp, 'test.sav');
+  await fs.writeFile(source, 'valid');
+  const { entry } = await store.snapshot({ name: 'Import', id: null, source }, 'imported');
+  await fs.writeFile(path.join(store.library, entry.id, 'files', 'test.sav'), 'corrupted');
+  await assert.rejects(store.export(entry.id, temp), /integrity/);
+});
